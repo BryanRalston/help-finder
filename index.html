@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HelpFinder — Find Assistance Programs You Didn't Know Existed</title>
-<meta name="description" content="Free tool to find medication assistance, patient assistance programs, and prescription help. No account needed. No data stored.">
+<meta name="description" content="Free tool to find assistance programs for medication, food, housing, mental health, disability, and safety. No account needed. No data stored.">
 <style>
   :root {
     --bg: #fafafa;
@@ -17,289 +17,111 @@
     --green-light: #dcfce7;
     --orange: #ea580c;
     --orange-light: #fff7ed;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
     --border: #e5e7eb;
     --radius: 12px;
   }
-
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-    min-height: 100vh;
+    background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh;
   }
-
-  .container {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 20px;
-  }
-
-  /* Header */
-  header {
-    text-align: center;
-    padding: 40px 0 30px;
-  }
-
-  header h1 {
-    font-size: 28px;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-
-  header p {
-    color: var(--muted);
-    font-size: 16px;
-    max-width: 480px;
-    margin: 0 auto;
-  }
-
+  .container { max-width: 680px; margin: 0 auto; padding: 20px; }
+  .lang-bar { text-align: right; padding: 8px 0; }
+  .lang-bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .lang-bar a:hover { text-decoration: underline; }
+  header { text-align: center; padding: 30px 0 30px; }
+  header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  header p { color: var(--muted); font-size: 16px; max-width: 480px; margin: 0 auto; }
   .privacy-badge {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 4px 12px;
-    background: var(--green-light);
-    color: var(--green);
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 500;
+    display: inline-block; margin-top: 12px; padding: 4px 12px;
+    background: var(--green-light); color: var(--green);
+    border-radius: 20px; font-size: 13px; font-weight: 500;
   }
-
-  /* Questions */
-  .step { display: none; }
-  .step.active { display: block; }
-
-  .step-label {
-    font-size: 14px;
-    color: var(--muted);
-    margin-bottom: 4px;
+  .crisis-banner {
+    background: var(--red-light); border: 1px solid #fca5a5; border-radius: var(--radius);
+    padding: 14px 18px; margin-bottom: 24px; text-align: center; font-size: 14px;
   }
-
-  .question {
-    font-size: 22px;
-    font-weight: 600;
-    margin-bottom: 20px;
-  }
-
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
+  .crisis-banner strong { color: var(--red); }
+  .crisis-banner a { color: var(--red); font-weight: 600; }
+  .step { display: none; } .step.active { display: block; }
+  .step-label { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .question { font-size: 22px; font-weight: 600; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
   .option-btn {
-    display: block;
-    width: 100%;
-    padding: 14px 18px;
-    background: var(--card);
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    font-size: 16px;
-    text-align: left;
-    cursor: pointer;
-    transition: all 0.15s;
-    font-family: inherit;
-    color: var(--text);
+    display: block; width: 100%; padding: 14px 18px; background: var(--card);
+    border: 2px solid var(--border); border-radius: var(--radius); font-size: 16px;
+    text-align: left; cursor: pointer; transition: all 0.15s; font-family: inherit; color: var(--text);
   }
-
-  .option-btn:hover {
-    border-color: var(--accent);
-    background: var(--accent-light);
-  }
-
-  .option-btn.selected {
-    border-color: var(--accent);
-    background: var(--accent-light);
-    font-weight: 600;
-  }
-
-  .option-desc {
-    font-size: 13px;
-    color: var(--muted);
-    font-weight: 400;
-    margin-top: 2px;
-  }
-
-  /* Zip input */
+  .option-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+  .option-btn.selected { border-color: var(--accent); background: var(--accent-light); font-weight: 600; }
+  .option-desc { font-size: 13px; color: var(--muted); font-weight: 400; margin-top: 2px; }
   .zip-input {
-    width: 100%;
-    padding: 14px 18px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    font-size: 18px;
-    font-family: inherit;
-    outline: none;
-    transition: border-color 0.15s;
+    width: 100%; padding: 14px 18px; border: 2px solid var(--border);
+    border-radius: var(--radius); font-size: 18px; font-family: inherit;
+    outline: none; transition: border-color 0.15s;
   }
-
-  .zip-input:focus {
-    border-color: var(--accent);
-  }
-
-  .zip-note {
-    margin-top: 8px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  /* Navigation */
-  .nav-row {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 24px;
-  }
-
+  .zip-input:focus { border-color: var(--accent); }
+  .zip-note { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .nav-row { display: flex; justify-content: space-between; margin-top: 24px; }
   .btn {
-    padding: 12px 28px;
-    border-radius: var(--radius);
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    font-family: inherit;
-    transition: all 0.15s;
+    padding: 12px 28px; border-radius: var(--radius); font-size: 16px;
+    font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: all 0.15s;
   }
-
-  .btn-primary {
-    background: var(--accent);
-    color: white;
-  }
-
+  .btn-primary { background: var(--accent); color: white; }
   .btn-primary:hover { background: #1d4ed8; }
   .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
-
-  .btn-back {
-    background: transparent;
-    color: var(--muted);
-    padding: 12px 0;
-  }
-
+  .btn-back { background: transparent; color: var(--muted); padding: 12px 0; }
   .btn-back:hover { color: var(--text); }
-
-  /* Results */
   #results { display: none; }
-
-  .results-header {
-    text-align: center;
-    padding: 30px 0 20px;
-  }
-
-  .results-header h2 {
-    font-size: 24px;
-    margin-bottom: 6px;
-  }
-
-  .results-header p {
-    color: var(--muted);
-    font-size: 15px;
-  }
-
+  .results-header { text-align: center; padding: 30px 0 20px; }
+  .results-header h2 { font-size: 24px; margin-bottom: 6px; }
+  .results-header p { color: var(--muted); font-size: 15px; }
   .result-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-    margin-bottom: 14px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 14px;
   }
-
-  .result-card h3 {
-    font-size: 18px;
-    margin-bottom: 4px;
-  }
-
+  .result-card h3 { font-size: 18px; margin-bottom: 4px; }
   .result-type {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 10px;
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; margin-bottom: 10px;
   }
-
   .type-free { background: var(--green-light); color: var(--green); }
   .type-discount { background: var(--orange-light); color: var(--orange); }
   .type-copay { background: var(--accent-light); color: var(--accent); }
-
-  .result-card p {
-    font-size: 15px;
-    color: var(--muted);
-    margin-bottom: 12px;
-  }
-
+  .type-crisis { background: var(--red-light); color: var(--red); }
+  .type-rights { background: var(--purple-light); color: var(--purple); }
+  .result-card p { font-size: 15px; color: var(--muted); margin-bottom: 12px; }
   .result-card .eligibility {
-    font-size: 14px;
-    color: var(--text);
-    margin-bottom: 12px;
-    padding: 10px 14px;
-    background: var(--bg);
-    border-radius: 8px;
+    font-size: 14px; color: var(--text); margin-bottom: 12px;
+    padding: 10px 14px; background: var(--bg); border-radius: 8px;
   }
-
   .result-card .eligibility strong {
-    display: block;
-    margin-bottom: 4px;
-    font-size: 13px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    display: block; margin-bottom: 4px; font-size: 13px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;
   }
-
-  .result-link {
-    display: inline-block;
-    color: var(--accent);
-    font-weight: 600;
-    font-size: 15px;
-    text-decoration: none;
-  }
-
+  .result-link { display: inline-block; color: var(--accent); font-weight: 600; font-size: 15px; text-decoration: none; }
   .result-link:hover { text-decoration: underline; }
-
-  .result-phone {
-    display: inline-block;
-    margin-left: 16px;
-    color: var(--muted);
-    font-size: 14px;
-  }
-
-  .caveat {
-    font-size: 13px;
-    color: var(--orange);
-    margin-top: 8px;
-    font-style: italic;
-  }
-
-  .start-over {
-    text-align: center;
-    margin: 30px 0;
-  }
-
+  .result-phone { display: inline-block; margin-left: 16px; color: var(--muted); font-size: 14px; }
+  .caveat { font-size: 13px; color: var(--orange); margin-top: 8px; font-style: italic; }
+  .start-over { text-align: center; margin: 30px 0; }
   .section-label {
-    font-size: 13px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--muted);
-    margin: 24px 0 12px;
-    padding-bottom: 6px;
+    font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); margin: 24px 0 12px; padding-bottom: 6px;
     border-bottom: 1px solid var(--border);
   }
-
-  /* Footer */
+  .print-link { text-align: center; margin: 16px 0; }
+  .print-link a { color: var(--accent); font-size: 14px; text-decoration: none; }
+  .print-link a:hover { text-decoration: underline; }
   footer {
-    text-align: center;
-    padding: 40px 0 30px;
-    color: var(--muted);
-    font-size: 13px;
-    border-top: 1px solid var(--border);
-    margin-top: 40px;
+    text-align: center; padding: 40px 0 30px; color: var(--muted); font-size: 13px;
+    border-top: 1px solid var(--border); margin-top: 40px;
   }
-
   footer a { color: var(--accent); text-decoration: none; }
   footer a:hover { text-decoration: underline; }
-
-  /* Mobile */
   @media (max-width: 480px) {
     .container { padding: 16px; }
     header { padding: 24px 0 20px; }
@@ -310,16 +132,21 @@
 </style>
 </head>
 <body>
-
 <div class="container">
+  <div class="lang-bar"><a href="es.html">En Espa&ntilde;ol</a></div>
   <header>
     <h1>HelpFinder</h1>
     <p>Answer a few questions. Get a list of real programs that can help — many you probably don't know exist.</p>
     <div class="privacy-badge">No account. No data stored. No tracking.</div>
   </header>
 
+  <div class="crisis-banner">
+    <strong>In crisis right now?</strong> Call or text <a href="tel:988">988</a> (Suicide & Crisis Lifeline, 24/7).
+    Text <strong>HELLO</strong> to <a href="sms:741741">741741</a> (Crisis Text Line).
+    If in danger, call <a href="tel:911">911</a>.
+  </div>
+
   <div id="wizard">
-    <!-- Step 1: What do you need help with? -->
     <div class="step active" data-step="1">
       <div class="step-label">Step 1 of 4</div>
       <div class="question">What do you need help with?</div>
@@ -340,6 +167,18 @@
           Rent or housing
           <div class="option-desc">Rent assistance, utilities, emergency shelter</div>
         </button>
+        <button class="option-btn" data-value="mental-health" onclick="selectOption(this, 1)">
+          Mental health
+          <div class="option-desc">Therapy, counseling, crisis support, substance use</div>
+        </button>
+        <button class="option-btn" data-value="safety" onclick="selectOption(this, 1)">
+          Safety from abuse
+          <div class="option-desc">Domestic violence, sexual assault, child abuse, safety planning</div>
+        </button>
+        <button class="option-btn" data-value="disability" onclick="selectOption(this, 1)">
+          Disability benefits
+          <div class="option-desc">SSI, SSDI, vocational rehab, assistive technology, rights</div>
+        </button>
       </div>
       <div class="nav-row">
         <div></div>
@@ -347,27 +186,18 @@
       </div>
     </div>
 
-    <!-- Step 2: Insurance status -->
     <div class="step" data-step="2">
       <div class="step-label">Step 2 of 4</div>
       <div class="question">What's your insurance situation?</div>
       <div class="options">
-        <button class="option-btn" data-value="uninsured" onclick="selectOption(this, 2)">
-          No insurance
-        </button>
-        <button class="option-btn" data-value="medicare" onclick="selectOption(this, 2)">
-          Medicare
-        </button>
-        <button class="option-btn" data-value="medicaid" onclick="selectOption(this, 2)">
-          Medicaid
-        </button>
+        <button class="option-btn" data-value="uninsured" onclick="selectOption(this, 2)">No insurance</button>
+        <button class="option-btn" data-value="medicare" onclick="selectOption(this, 2)">Medicare</button>
+        <button class="option-btn" data-value="medicaid" onclick="selectOption(this, 2)">Medicaid</button>
         <button class="option-btn" data-value="commercial" onclick="selectOption(this, 2)">
           Private / employer insurance
           <div class="option-desc">Still paying too much out of pocket</div>
         </button>
-        <button class="option-btn" data-value="va" onclick="selectOption(this, 2)">
-          VA / military
-        </button>
+        <button class="option-btn" data-value="va" onclick="selectOption(this, 2)">VA / military</button>
       </div>
       <div class="nav-row">
         <button class="btn btn-back" onclick="prevStep(1)">Back</button>
@@ -375,30 +205,20 @@
       </div>
     </div>
 
-    <!-- Step 3: Situation -->
     <div class="step" data-step="3">
       <div class="step-label">Step 3 of 4</div>
       <div class="question">Which of these apply to you?</div>
       <div class="options">
-        <button class="option-btn multi" data-value="low-income" onclick="toggleMulti(this)">
-          Low or limited income
-        </button>
-        <button class="option-btn multi" data-value="senior" onclick="toggleMulti(this)">
-          Age 65 or older
-        </button>
-        <button class="option-btn multi" data-value="disabled" onclick="toggleMulti(this)">
-          Living with a disability
-        </button>
+        <button class="option-btn multi" data-value="low-income" onclick="toggleMulti(this)">Low or limited income</button>
+        <button class="option-btn multi" data-value="senior" onclick="toggleMulti(this)">Age 65 or older</button>
+        <button class="option-btn multi" data-value="disabled" onclick="toggleMulti(this)">Living with a disability</button>
         <button class="option-btn multi" data-value="chronic" onclick="toggleMulti(this)">
           Chronic or serious illness
           <div class="option-desc">Diabetes, cancer, heart disease, autoimmune, rare disease</div>
         </button>
-        <button class="option-btn multi" data-value="veteran" onclick="toggleMulti(this)">
-          Veteran or active military
-        </button>
-        <button class="option-btn multi" data-value="none" onclick="toggleMulti(this)">
-          None of the above
-        </button>
+        <button class="option-btn multi" data-value="veteran" onclick="toggleMulti(this)">Veteran or active military</button>
+        <button class="option-btn multi" data-value="youth" onclick="toggleMulti(this)">Under 25</button>
+        <button class="option-btn multi" data-value="none" onclick="toggleMulti(this)">None of the above</button>
       </div>
       <div class="nav-row">
         <button class="btn btn-back" onclick="prevStep(2)">Back</button>
@@ -406,7 +226,6 @@
       </div>
     </div>
 
-    <!-- Step 4: Location -->
     <div class="step" data-step="4">
       <div class="step-label">Step 4 of 4</div>
       <div class="question">What's your zip code?</div>
@@ -419,13 +238,13 @@
     </div>
   </div>
 
-  <!-- Results -->
   <div id="results">
     <div class="results-header">
       <h2>Programs That May Help You</h2>
       <p id="results-summary"></p>
     </div>
     <div id="results-list"></div>
+    <div class="print-link"><a href="print.html" target="_blank">Print a one-page version to share</a></div>
     <div class="start-over">
       <button class="btn btn-primary" onclick="startOver()">Start Over</button>
     </div>
@@ -460,13 +279,8 @@ function toggleMulti(btn) {
   } else {
     btn.parentElement.querySelector('[data-value="none"]')?.classList.remove('selected');
     multiSelections.delete('none');
-    if (multiSelections.has(val)) {
-      multiSelections.delete(val);
-      btn.classList.remove('selected');
-    } else {
-      multiSelections.add(val);
-      btn.classList.add('selected');
-    }
+    if (multiSelections.has(val)) { multiSelections.delete(val); btn.classList.remove('selected'); }
+    else { multiSelections.add(val); btn.classList.add('selected'); }
   }
   answers[3] = Array.from(multiSelections);
 }
@@ -476,12 +290,10 @@ function nextStep(n) {
   document.querySelector(`[data-step="${n}"]`).classList.add('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
 function prevStep(n) {
   document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
   document.querySelector(`[data-step="${n}"]`).classList.add('active');
 }
-
 function validateZip() {
   const zip = document.getElementById('zipInput').value.replace(/\D/g, '');
   document.getElementById('zipInput').value = zip;
@@ -491,19 +303,19 @@ function validateZip() {
 function getStateFromZip(zip) {
   const prefix = parseInt(zip.substring(0, 3));
   const states = {
-    'AL': [[350,369]], 'AK': [[995,999]], 'AZ': [[850,865]], 'AR': [[716,729]],
-    'CA': [[900,961]], 'CO': [[800,816]], 'CT': [[60,69]], 'DE': [[197,199]],
-    'FL': [[320,349]], 'GA': [[300,319]], 'HI': [[967,968]], 'ID': [[832,838]],
-    'IL': [[600,629]], 'IN': [[460,479]], 'IA': [[500,528]], 'KS': [[660,679]],
-    'KY': [[400,427]], 'LA': [[700,714]], 'ME': [[39,49]], 'MD': [[206,219]],
-    'MA': [[10,27],[55,55]], 'MI': [[480,499]], 'MN': [[550,567]], 'MS': [[386,397]],
-    'MO': [[630,658]], 'MT': [[590,599]], 'NE': [[680,693]], 'NV': [[889,898]],
-    'NH': [[30,38]], 'NJ': [[70,89]], 'NM': [[870,884]], 'NY': [[100,149],[90,99]],
-    'NC': [[270,289]], 'ND': [[580,588]], 'OH': [[430,459]], 'OK': [[730,749]],
-    'OR': [[970,979]], 'PA': [[150,196]], 'RI': [[28,29]], 'SC': [[290,299]],
-    'SD': [[570,577]], 'TN': [[370,385]], 'TX': [[750,799],[885,885]],
-    'UT': [[840,847]], 'VT': [[50,59]], 'VA': [[220,246]], 'WA': [[980,994]],
-    'WV': [[247,268]], 'WI': [[530,549]], 'WY': [[820,831]], 'DC': [[200,205]]
+    'AL':[[350,369]],'AK':[[995,999]],'AZ':[[850,865]],'AR':[[716,729]],
+    'CA':[[900,961]],'CO':[[800,816]],'CT':[[60,69]],'DE':[[197,199]],
+    'FL':[[320,349]],'GA':[[300,319]],'HI':[[967,968]],'ID':[[832,838]],
+    'IL':[[600,629]],'IN':[[460,479]],'IA':[[500,528]],'KS':[[660,679]],
+    'KY':[[400,427]],'LA':[[700,714]],'ME':[[39,49]],'MD':[[206,219]],
+    'MA':[[10,27],[55,55]],'MI':[[480,499]],'MN':[[550,567]],'MS':[[386,397]],
+    'MO':[[630,658]],'MT':[[590,599]],'NE':[[680,693]],'NV':[[889,898]],
+    'NH':[[30,38]],'NJ':[[70,89]],'NM':[[870,884]],'NY':[[100,149],[90,99]],
+    'NC':[[270,289]],'ND':[[580,588]],'OH':[[430,459]],'OK':[[730,749]],
+    'OR':[[970,979]],'PA':[[150,196]],'RI':[[28,29]],'SC':[[290,299]],
+    'SD':[[570,577]],'TN':[[370,385]],'TX':[[750,799],[885,885]],
+    'UT':[[840,847]],'VT':[[50,59]],'VA':[[220,246]],'WA':[[980,994]],
+    'WV':[[247,268]],'WI':[[530,549]],'WY':[[820,831]],'DC':[[200,205]]
   };
   for (const [state, ranges] of Object.entries(states)) {
     for (const [lo, hi] of ranges) {
@@ -513,432 +325,321 @@ function getStateFromZip(zip) {
   return null;
 }
 
-// Program database
 const programs = [
-  // --- MEDICATION: Free medication programs ---
-  {
-    name: "Patient Assistance Programs (PAPs)",
-    type: "free",
-    category: "medication",
-    description: "Most major drug manufacturers provide free medications directly to qualifying patients. Covers brand-name drugs including insulin, specialty medications, and common prescriptions.",
-    eligibility: "U.S. resident. Uninsured or underinsured. Income typically below 200-400% of federal poverty level (varies by company). Medicare patients may qualify at some companies.",
-    notEligible: ["medicaid", "va"],
-    situations: ["low-income"],
-    link: "https://www.needymeds.org",
-    linkText: "Search by medication at NeedyMeds",
-    phone: "Search by drug name",
-    caveat: "Each manufacturer has its own program with different rules. Your doctor must co-sign the application. Approval takes 2-3 weeks."
-  },
-  {
-    name: "Medicare Extra Help (Low-Income Subsidy)",
-    type: "free",
-    category: "medication",
-    description: "Federal program that drastically reduces prescription drug costs for Medicare beneficiaries with limited income. Copays drop to $5-$12 per fill, and after $2,100/year they drop to $0.",
-    eligibility: "Medicare beneficiary with monthly income under $2,015 (individual) or $2,725 (couple). Assets under $17,600 (individual) or $35,130 (couple). Home and car don't count.",
-    insurance: ["medicare"],
-    situations: ["low-income", "senior", "disabled"],
-    link: "https://www.ssa.gov/medicare/part-d-extra-help",
-    linkText: "Apply at SSA.gov",
-    phone: "1-800-772-1213",
-    caveat: "If you receive both Medicare and Medicaid, or get SSI, you're automatically enrolled — no application needed."
-  },
-  {
-    name: "Eli Lilly $35 Insulin",
-    type: "discount",
-    category: "medication",
-    description: "Lilly caps all insulin out-of-pocket costs at $35/month or less. No application, no waiting period, no income threshold.",
-    eligibility: "Any U.S. resident using Lilly insulin. Insured or uninsured. No income requirement.",
-    forAll: true,
-    situations: ["chronic"],
-    link: "https://www.lilly.com/patient-support",
-    linkText: "Lilly patient support",
-    phone: "Ask your pharmacist"
-  },
-  {
-    name: "Sanofi $35 Insulin Cap",
-    type: "discount",
-    category: "medication",
-    description: "Sanofi caps monthly insulin costs at $35 for ALL U.S. patients — any combination, type, and quantity of Sanofi insulins.",
-    eligibility: "Any U.S. patient with a valid prescription. No insurance requirement. No income limit.",
-    forAll: true,
-    situations: ["chronic"],
-    link: "https://www.sanofi.com",
-    linkText: "Sanofi patient support"
-  },
-  {
-    name: "Novo Nordisk Patient Assistance",
-    type: "free",
-    category: "medication",
-    description: "Free insulin and diabetes medications for qualifying patients through NovoCare.",
-    eligibility: "Income at or below 400% of federal poverty level. Uninsured or Medicare patients.",
-    notEligible: ["medicaid", "va"],
-    situations: ["low-income", "chronic"],
-    link: "https://www.novocare.com/diabetes/help-with-costs/pap.html",
-    linkText: "Apply at NovoCare",
-    phone: "1-888-668-6444"
-  },
-  {
-    name: "Mark Cuban Cost Plus Drugs",
-    type: "discount",
-    category: "medication",
-    description: "Online pharmacy selling generic medications at manufacturer cost plus a flat 15% markup and $5 pharmacy fee. Transparent pricing — you see exactly what the drug costs.",
-    eligibility: "Anyone. No insurance needed. No income limits. Cash-pay only (does not bill insurance).",
-    forAll: true,
-    link: "https://www.costplusdrugs.com",
-    linkText: "Search medications at CostPlusDrugs.com",
-    caveat: "Mail-order only. Primarily generics. $5.25 shipping per order."
-  },
-  {
-    name: "GoodRx Prescription Discounts",
-    type: "discount",
-    category: "medication",
-    description: "Free coupons that can reduce prescription costs at 75,000+ pharmacies. Compare prices across pharmacies in your area.",
-    eligibility: "Anyone. No insurance required. No application.",
-    forAll: true,
-    link: "https://www.goodrx.com",
-    linkText: "Search your medication at GoodRx",
-    caveat: "Discounts don't count toward your insurance deductible. Prices are estimates."
-  },
-  {
-    name: "PAN Foundation (Copay Help)",
-    type: "copay",
-    category: "medication",
-    description: "Pays copays, coinsurance, and deductibles for people with chronic and rare diseases. Has helped over 1 million patients with $4+ billion in assistance since 2004.",
-    eligibility: "Federally or commercially insured patients. Must have a qualifying diagnosis with an open fund.",
-    insurance: ["commercial", "medicare"],
-    situations: ["chronic"],
-    link: "https://www.panfoundation.org",
-    linkText: "Check if your condition has an open fund",
-    caveat: "Disease-specific funds open and close based on donations. May be temporarily closed."
-  },
-  {
-    name: "HealthWell Foundation",
-    type: "copay",
-    category: "medication",
-    description: "Helps underinsured patients with copays, premiums, and deductibles through disease-specific funds.",
-    eligibility: "Underinsured patients with qualifying conditions.",
-    insurance: ["commercial", "medicare"],
-    situations: ["chronic"],
-    link: "https://www.healthwellfoundation.org",
-    linkText: "Search by condition at HealthWell"
-  },
-  {
-    name: "Patient Advocate Foundation Co-Pay Relief",
-    type: "copay",
-    category: "medication",
-    description: "Direct financial help for prescription copays organized by disease. Also offers free case managers to help navigate insurance denials.",
-    eligibility: "Income and diagnosis verified. Multiple disease funds available.",
-    insurance: ["commercial", "medicare"],
-    situations: ["chronic", "low-income"],
-    link: "https://copays.org",
-    linkText: "Apply at CoPays.org",
-    phone: "1-866-512-3861"
-  },
-  {
-    name: "VA Prescription Benefits",
-    type: "discount",
-    category: "medication",
-    description: "VA pharmacy covers medications with low copays: $5 generic, $11 brand-name for a 30-day supply. After $700/year in copays, all remaining fills are free. Veterans with 50%+ disability rating pay $0.",
-    eligibility: "Veterans enrolled in VA health care.",
-    insurance: ["va"],
-    situations: ["veteran"],
-    link: "https://www.va.gov/health-care/copay-rates/",
-    linkText: "Check VA copay rates",
-    phone: "1-877-222-8387"
-  },
-  {
-    name: "State Pharmaceutical Assistance Programs",
-    type: "discount",
-    category: "medication",
-    description: "Your state may have its own program to help with medication costs, especially for seniors and people with disabilities.",
-    eligibility: "Varies by state. Typically based on age, income, and residency. About 13 states have comprehensive programs.",
-    situations: ["senior", "disabled", "low-income"],
-    link: "https://www.ncoa.org/article/prescription-help-from-states-and-drug-manufacturers/",
-    linkText: "Find your state's program at NCOA",
-    phone: "1-800-MEDICARE (1-800-633-4227)"
-  },
-  {
-    name: "Manufacturer Copay Cards",
-    type: "copay",
-    category: "medication",
-    description: "Drug manufacturers offer cards that cover part or all of your copay for brand-name medications.",
-    eligibility: "Commercially/privately insured patients only. NOT available for Medicare, Medicaid, VA, or other government insurance.",
-    insurance: ["commercial"],
-    link: "https://www.needymeds.org",
-    linkText: "Search copay cards at NeedyMeds",
-    caveat: "Usually have monthly/annual savings caps. Ask your doctor or search by drug name."
-  },
-  {
-    name: "340B Drug Pricing (Community Health Centers)",
-    type: "discount",
-    category: "medication",
-    description: "Federally Qualified Health Centers get medications at 20-50% below market price. If you get care at one, your medications may be significantly cheaper.",
-    eligibility: "Receive care at a 340B-covered entity (FQHC, certain hospitals, Ryan White clinics).",
-    forAll: true,
-    link: "https://www.hrsa.gov/opa",
-    linkText: "Find a 340B health center",
-    caveat: "Whether savings are passed to you depends on the organization. Ask about their 340B pricing."
-  },
-  // --- FOOD ---
-  {
-    name: "SNAP (Food Stamps)",
-    type: "free",
-    category: "food",
-    description: "Federal nutrition assistance providing monthly benefits on an EBT card for groceries. The largest food assistance program in the U.S.",
-    eligibility: "Based on household income (generally below 130% of federal poverty level), household size, and expenses. Rules vary by state.",
-    situations: ["low-income"],
-    link: "https://www.fns.usda.gov/snap/recipient/eligibility",
-    linkText: "Check eligibility at USDA.gov",
-    phone: "Call 211 for local help applying"
-  },
-  {
-    name: "Local Food Banks",
-    type: "free",
-    category: "food",
-    description: "Food banks and food pantries provide free groceries, often with no income verification or paperwork required. Many serve anyone who shows up.",
-    eligibility: "Anyone in need. Most food banks do not verify income.",
-    forAll: true,
-    link: "https://www.feedingamerica.org/find-your-local-foodbank",
-    linkText: "Find your nearest food bank",
-    phone: "Call 211"
-  },
-  {
-    name: "WIC (Women, Infants, Children)",
-    type: "free",
-    category: "food",
-    description: "Nutrition program for pregnant women, new mothers, infants, and children up to age 5. Provides food, nutrition education, and healthcare referrals.",
-    eligibility: "Pregnant or postpartum women, infants, and children under 5. Income at or below 185% of federal poverty level.",
-    situations: ["low-income"],
-    link: "https://www.fns.usda.gov/wic",
-    linkText: "Find WIC near you",
-    phone: "1-800-311-BABY (1-800-311-2229)"
-  },
-  {
-    name: "Meals on Wheels",
-    type: "free",
-    category: "food",
-    description: "Delivers nutritious meals directly to seniors who have difficulty shopping or cooking. Also provides friendly social contact.",
-    eligibility: "Generally age 60+. Some programs serve younger adults with disabilities. No strict income requirement.",
-    situations: ["senior", "disabled"],
-    link: "https://www.mealsonwheelsamerica.org",
-    linkText: "Find Meals on Wheels near you"
-  },
-  // --- HOUSING ---
-  {
-    name: "Emergency Rental Assistance",
-    type: "free",
-    category: "housing",
-    description: "Many states and counties have emergency rental assistance programs that can pay several months of back rent and utilities directly to your landlord.",
-    eligibility: "Varies by location. Generally for households at or below 80% of area median income who are at risk of eviction.",
-    situations: ["low-income"],
-    link: "https://home.treasury.gov/policy-issues/coronavirus/assistance-for-state-local-and-tribal-governments/emergency-rental-assistance-program",
-    linkText: "Find your local program",
-    phone: "Call 211 for local assistance",
-    caveat: "Funding varies. Some programs have waiting lists. Apply as soon as possible."
-  },
-  {
-    name: "LIHEAP (Utility Bill Help)",
-    type: "free",
-    category: "housing",
-    description: "Federal program that helps pay heating and cooling bills. Can also help with weatherization and energy-related home repairs.",
-    eligibility: "Based on household income (varies by state, generally 150% FPL or below). Prioritizes elderly, disabled, and families with young children.",
-    situations: ["low-income", "senior", "disabled"],
-    link: "https://www.acf.hhs.gov/ocs/low-income-home-energy-assistance-program-liheap",
-    linkText: "Find LIHEAP in your state",
-    phone: "1-866-674-6327"
-  },
-  {
-    name: "HUD Housing Assistance",
-    type: "free",
-    category: "housing",
-    description: "Federal housing programs including Section 8 vouchers, public housing, and subsidized housing for low-income families, elderly, and disabled.",
-    eligibility: "Income at or below 50% of area median income for most programs.",
-    situations: ["low-income", "senior", "disabled"],
-    link: "https://www.hud.gov/topics/rental_assistance",
-    linkText: "Find housing help at HUD.gov",
-    phone: "1-800-569-4287",
-    caveat: "Wait lists can be long (months to years in some areas). Apply to multiple programs simultaneously."
-  },
-  {
-    name: "Salvation Army / Local Nonprofits",
-    type: "free",
-    category: "housing",
-    description: "Many local nonprofits offer emergency help with rent, utilities, and deposits. Salvation Army, Catholic Charities, St. Vincent de Paul, and others.",
-    eligibility: "Varies by organization. Many help anyone in crisis regardless of income.",
-    forAll: true,
-    link: "https://www.salvationarmyusa.org/usn/provide-shelter/",
-    linkText: "Find help near you",
-    phone: "Call 211 for local resources"
-  },
-  // --- MEDICAL BILLS ---
-  {
-    name: "Hospital Financial Assistance (Hill-Burton / Charity Care)",
-    type: "free",
-    category: "medical-bills",
-    description: "Most nonprofit hospitals are REQUIRED to offer financial assistance programs that can reduce or eliminate medical bills. Many people don't know to ask.",
-    eligibility: "Varies by hospital. Many cover patients with income up to 200-400% of federal poverty level. Some cover anyone with significant medical debt.",
-    situations: ["low-income"],
-    link: "https://www.hrsa.gov/get-health-care/affordable/hill-burton",
-    linkText: "Find obligated facilities",
-    phone: "1-800-638-0742",
-    caveat: "You MUST ask. Hospitals rarely volunteer this information. Ask for 'financial assistance' or 'charity care' application."
-  },
-  {
-    name: "Medical Bill Negotiation",
-    type: "discount",
-    category: "medical-bills",
-    description: "You can negotiate medical bills directly with providers. Most hospitals will reduce bills 20-50% if you ask, especially for uninsured patients or if you offer to pay in cash.",
-    eligibility: "Anyone with a medical bill. Works best if uninsured or if the bill is large.",
-    forAll: true,
-    link: "https://www.patientadvocate.org",
-    linkText: "Free case managers at Patient Advocate Foundation",
-    phone: "1-800-532-5274",
-    caveat: "Always ask for an itemized bill first. Errors are common. Ask for the 'self-pay' or 'uninsured' rate."
-  },
-  {
-    name: "Medicaid (If You're Not Already Enrolled)",
-    type: "free",
-    category: "medical-bills",
-    description: "If you have low income and aren't on Medicaid, you may qualify. Medicaid covers doctor visits, hospital stays, prescriptions, and more with little to no cost.",
-    eligibility: "Varies by state. In expansion states, adults under 65 with income up to 138% of federal poverty level qualify.",
-    situations: ["low-income"],
-    insurance: ["uninsured"],
-    link: "https://www.healthcare.gov/medicaid-chip/",
-    linkText: "Check eligibility at Healthcare.gov",
-    phone: "1-800-318-2596"
-  },
-  // --- UNIVERSAL ---
-  {
-    name: "211 — Your Local Everything Resource",
-    type: "free",
-    category: "all",
-    description: "Dial 211 from any phone to reach a trained specialist who can connect you with local help — food, housing, utilities, healthcare, mental health, and more. Free, confidential, available 24/7 in most areas.",
-    eligibility: "Anyone. No requirements.",
-    forAll: true,
-    link: "https://www.211.org",
-    linkText: "211.org",
-    phone: "Dial 211"
-  },
-  {
-    name: "Benefits.gov — Check What You Qualify For",
-    type: "free",
-    category: "all",
-    description: "Federal tool that checks your eligibility across 1,000+ government benefit programs based on your situation.",
-    eligibility: "Anyone can use the screening tool.",
-    forAll: true,
-    link: "https://www.benefits.gov/benefit-finder",
-    linkText: "Start the eligibility questionnaire at Benefits.gov"
-  },
-  {
-    name: "NCOA BenefitsCheckUp (Seniors)",
-    type: "free",
-    category: "all",
-    description: "Free tool specifically for older adults. Finds federal, state, and private programs you may qualify for — medications, food, utilities, housing, tax relief, and more.",
-    eligibility: "Designed for adults 55+, but anyone can use it.",
-    situations: ["senior"],
-    link: "https://benefitscheckup.org",
-    linkText: "Find benefits at BenefitsCheckUp.org"
-  }
+  // ===== MEDICATION =====
+  {name:"Patient Assistance Programs (PAPs)",type:"free",category:"medication",
+    description:"Most major drug manufacturers provide free medications directly to qualifying patients. Covers brand-name drugs including insulin, specialty medications, and common prescriptions.",
+    eligibility:"U.S. resident. Uninsured or underinsured. Income typically below 200-400% of federal poverty level. Medicare patients may qualify at some companies.",
+    notEligible:["medicaid","va"],situations:["low-income"],
+    link:"https://www.needymeds.org",linkText:"Search by medication at NeedyMeds",phone:"Search by drug name",
+    caveat:"Each manufacturer has different rules. Your doctor must co-sign. Approval takes 2-3 weeks."},
+  {name:"Medicare Extra Help (Low-Income Subsidy)",type:"free",category:"medication",
+    description:"Drastically reduces prescription costs for Medicare beneficiaries with limited income. Copays drop to $5-$12 per fill, and after $2,100/year they drop to $0.",
+    eligibility:"Medicare beneficiary with monthly income under $2,015 (individual) or $2,725 (couple). Assets under $17,600/$35,130. Home and car don't count.",
+    insurance:["medicare"],situations:["low-income","senior","disabled"],
+    link:"https://www.ssa.gov/medicare/part-d-extra-help",linkText:"Apply at SSA.gov",phone:"1-800-772-1213",
+    caveat:"If you get both Medicare and Medicaid, or SSI, you're automatically enrolled."},
+  {name:"Eli Lilly $35 Insulin",type:"discount",category:"medication",
+    description:"Lilly caps all insulin costs at $35/month or less. No application, no waiting, no income threshold.",
+    eligibility:"Any U.S. resident using Lilly insulin. Insured or uninsured.",forAll:true,situations:["chronic"],
+    link:"https://www.lilly.com/patient-support",linkText:"Lilly patient support",phone:"Ask your pharmacist"},
+  {name:"Sanofi $35 Insulin Cap",type:"discount",category:"medication",
+    description:"Sanofi caps monthly insulin at $35 for ALL patients — any combination, type, and quantity.",
+    eligibility:"Any U.S. patient with a valid prescription. No insurance or income requirement.",forAll:true,situations:["chronic"],
+    link:"https://www.sanofi.com",linkText:"Sanofi patient support"},
+  {name:"Novo Nordisk Patient Assistance",type:"free",category:"medication",
+    description:"Free insulin and diabetes medications for qualifying patients through NovoCare.",
+    eligibility:"Income at or below 400% FPL. Uninsured or Medicare patients.",notEligible:["medicaid","va"],situations:["low-income","chronic"],
+    link:"https://www.novocare.com/diabetes/help-with-costs/pap.html",linkText:"Apply at NovoCare",phone:"1-888-668-6444"},
+  {name:"Mark Cuban Cost Plus Drugs",type:"discount",category:"medication",
+    description:"Online pharmacy selling generics at manufacturer cost + 15% markup + $5 fee. Transparent pricing.",
+    eligibility:"Anyone. No insurance needed. Cash-pay only.",forAll:true,
+    link:"https://www.costplusdrugs.com",linkText:"Search at CostPlusDrugs.com",caveat:"Mail-order only. Primarily generics. $5.25 shipping."},
+  {name:"GoodRx Prescription Discounts",type:"discount",category:"medication",
+    description:"Free coupons that reduce costs at 75,000+ pharmacies. Compare prices across pharmacies near you.",
+    eligibility:"Anyone. No insurance required. No application.",forAll:true,
+    link:"https://www.goodrx.com",linkText:"Search your medication at GoodRx",caveat:"Discounts don't count toward insurance deductible."},
+  {name:"PAN Foundation (Copay Help)",type:"copay",category:"medication",
+    description:"Pays copays, coinsurance, and deductibles for chronic and rare diseases. Over $4 billion in assistance since 2004.",
+    eligibility:"Federally or commercially insured. Must have qualifying diagnosis with open fund.",insurance:["commercial","medicare"],situations:["chronic"],
+    link:"https://www.panfoundation.org",linkText:"Check if your condition has an open fund",caveat:"Funds open and close based on donations."},
+  {name:"HealthWell Foundation",type:"copay",category:"medication",
+    description:"Helps underinsured patients with copays, premiums, and deductibles through disease-specific funds.",
+    eligibility:"Underinsured patients with qualifying conditions.",insurance:["commercial","medicare"],situations:["chronic"],
+    link:"https://www.healthwellfoundation.org",linkText:"Search by condition at HealthWell"},
+  {name:"Patient Advocate Foundation",type:"copay",category:"medication",
+    description:"Direct financial help for copays by disease. Also offers FREE case managers to fight insurance denials.",
+    eligibility:"Income and diagnosis verified. Multiple disease funds.",insurance:["commercial","medicare"],situations:["chronic","low-income"],
+    link:"https://copays.org",linkText:"Apply at CoPays.org",phone:"1-866-512-3861"},
+  {name:"VA Prescription Benefits",type:"discount",category:"medication",
+    description:"$5 generic, $11 brand-name copays. After $700/year, all remaining fills are free. 50%+ disability = $0 copays.",
+    eligibility:"Veterans enrolled in VA health care.",insurance:["va"],situations:["veteran"],
+    link:"https://www.va.gov/health-care/copay-rates/",linkText:"VA copay rates",phone:"1-877-222-8387"},
+  {name:"State Pharmaceutical Assistance Programs",type:"discount",category:"medication",
+    description:"Your state may have its own program for medication costs, especially for seniors and people with disabilities.",
+    eligibility:"Varies by state. About 13 states have comprehensive programs.",situations:["senior","disabled","low-income"],
+    link:"https://www.ncoa.org/article/prescription-help-from-states-and-drug-manufacturers/",linkText:"Find your state's program",phone:"1-800-633-4227"},
+  {name:"Manufacturer Copay Cards",type:"copay",category:"medication",
+    description:"Drug manufacturers offer cards covering part or all of your copay for brand-name medications.",
+    eligibility:"Commercially/privately insured only. NOT for Medicare, Medicaid, VA.",insurance:["commercial"],
+    link:"https://www.needymeds.org",linkText:"Search copay cards at NeedyMeds",caveat:"Usually have monthly/annual caps."},
+  {name:"340B Drug Pricing (Health Centers)",type:"discount",category:"medication",
+    description:"Community health centers get medications at 20-50% below market price. If you get care at one, your drugs may be much cheaper.",
+    eligibility:"Receive care at a 340B-covered entity (FQHC, certain hospitals).",forAll:true,
+    link:"https://www.hrsa.gov/opa",linkText:"Find a 340B health center",caveat:"Ask if savings are passed to patients."},
+
+  // ===== FOOD =====
+  {name:"SNAP (Food Stamps)",type:"free",category:"food",
+    description:"Federal nutrition assistance providing monthly benefits on an EBT card for groceries. Largest food program in the U.S.",
+    eligibility:"Household income generally below 130% of federal poverty level. Rules vary by state.",situations:["low-income"],
+    link:"https://www.fns.usda.gov/snap/recipient/eligibility",linkText:"Check eligibility at USDA.gov",phone:"Call 211"},
+  {name:"Local Food Banks",type:"free",category:"food",
+    description:"Free groceries, often with no income verification or paperwork. Many serve anyone who shows up.",
+    eligibility:"Anyone in need. Most do not verify income.",forAll:true,
+    link:"https://www.feedingamerica.org/find-your-local-foodbank",linkText:"Find your nearest food bank",phone:"Call 211"},
+  {name:"WIC (Women, Infants, Children)",type:"free",category:"food",
+    description:"Nutrition program for pregnant women, new mothers, infants, and children up to age 5.",
+    eligibility:"Pregnant/postpartum women, infants, children under 5. Income at or below 185% FPL.",situations:["low-income"],
+    link:"https://www.fns.usda.gov/wic",linkText:"Find WIC near you",phone:"1-800-311-2229"},
+  {name:"Meals on Wheels",type:"free",category:"food",
+    description:"Delivers meals to seniors who have difficulty shopping or cooking. Also provides social contact.",
+    eligibility:"Generally 60+. Some serve younger adults with disabilities. No strict income requirement.",situations:["senior","disabled"],
+    link:"https://www.mealsonwheelsamerica.org",linkText:"Find Meals on Wheels near you"},
+
+  // ===== HOUSING =====
+  {name:"Emergency Rental Assistance",type:"free",category:"housing",
+    description:"Many states/counties have programs that pay months of back rent and utilities directly to your landlord.",
+    eligibility:"Generally households at or below 80% area median income, at risk of eviction.",situations:["low-income"],
+    link:"https://home.treasury.gov/policy-issues/coronavirus/assistance-for-state-local-and-tribal-governments/emergency-rental-assistance-program",
+    linkText:"Find your local program",phone:"Call 211",caveat:"Funding varies. Some have waiting lists. Apply ASAP."},
+  {name:"LIHEAP (Utility Bill Help)",type:"free",category:"housing",
+    description:"Federal program that helps pay heating and cooling bills. Can also help with weatherization.",
+    eligibility:"Income generally 150% FPL or below. Prioritizes elderly, disabled, families with young children.",situations:["low-income","senior","disabled"],
+    link:"https://www.acf.hhs.gov/ocs/low-income-home-energy-assistance-program-liheap",linkText:"Find LIHEAP in your state",phone:"1-866-674-6327"},
+  {name:"HUD Housing Assistance",type:"free",category:"housing",
+    description:"Section 8 vouchers, public housing, and subsidized housing for low-income families, elderly, and disabled.",
+    eligibility:"Income at or below 50% of area median income.",situations:["low-income","senior","disabled"],
+    link:"https://www.hud.gov/topics/rental_assistance",linkText:"Find housing help at HUD.gov",phone:"1-800-569-4287",
+    caveat:"Wait lists can be months to years. Apply to multiple programs."},
+  {name:"Salvation Army / Local Nonprofits",type:"free",category:"housing",
+    description:"Emergency help with rent, utilities, and deposits from Salvation Army, Catholic Charities, St. Vincent de Paul, and others.",
+    eligibility:"Varies. Many help anyone in crisis regardless of income.",forAll:true,
+    link:"https://www.salvationarmyusa.org/usn/provide-shelter/",linkText:"Find help near you",phone:"Call 211"},
+
+  // ===== MEDICAL BILLS =====
+  {name:"Hospital Financial Assistance (Charity Care)",type:"free",category:"medical-bills",
+    description:"Most nonprofit hospitals are REQUIRED to offer programs that reduce or eliminate bills. Most people don't know to ask.",
+    eligibility:"Varies. Many cover income up to 200-400% FPL. Some cover anyone with significant medical debt.",situations:["low-income"],
+    link:"https://www.hrsa.gov/get-health-care/affordable/hill-burton",linkText:"Find obligated facilities",phone:"1-800-638-0742",
+    caveat:"You MUST ask. Say 'financial assistance application' or 'charity care.'"},
+  {name:"Medical Bill Negotiation",type:"discount",category:"medical-bills",
+    description:"You can negotiate bills directly. Most hospitals reduce 20-50% if you ask, especially for uninsured patients.",
+    eligibility:"Anyone with a medical bill.",forAll:true,
+    link:"https://www.patientadvocate.org",linkText:"Free case managers at Patient Advocate Foundation",phone:"1-800-532-5274",
+    caveat:"Ask for itemized bill first (errors are common), then ask for 'self-pay rate.'"},
+  {name:"Medicaid",type:"free",category:"medical-bills",
+    description:"If you have low income and aren't enrolled, you may qualify. Covers doctor visits, hospital stays, prescriptions with little to no cost.",
+    eligibility:"In expansion states, adults under 65 with income up to 138% FPL qualify.",situations:["low-income"],insurance:["uninsured"],
+    link:"https://www.healthcare.gov/medicaid-chip/",linkText:"Check eligibility at Healthcare.gov",phone:"1-800-318-2596"},
+
+  // ===== MENTAL HEALTH =====
+  {name:"988 Suicide & Crisis Lifeline",type:"crisis",category:"mental-health",
+    description:"24/7 crisis support for anyone experiencing suicidal thoughts, emotional distress, or mental health crisis. Call, text, or chat.",
+    eligibility:"Anyone in the U.S. Available in English, Spanish, and 250+ languages via interpreter.",forAll:true,
+    link:"https://988lifeline.org",linkText:"988lifeline.org",phone:"Call or text 988"},
+  {name:"Crisis Text Line",type:"crisis",category:"mental-health",
+    description:"Free, 24/7 text-based crisis support with trained counselors.",
+    eligibility:"Anyone in the U.S.",forAll:true,
+    link:"https://www.crisistextline.org",linkText:"crisistextline.org",phone:"Text HELLO to 741741"},
+  {name:"Veterans Crisis Line",type:"crisis",category:"mental-health",
+    description:"Dedicated 24/7 crisis line for veterans, service members, and their families. No VA enrollment required.",
+    eligibility:"Veterans, active-duty, National Guard, Reserve, and their families.",situations:["veteran"],
+    link:"https://www.veteranscrisisline.net",linkText:"veteranscrisisline.net",phone:"988 then press 1 / Text 838255"},
+  {name:"The Trevor Project (LGBTQ+ Youth)",type:"crisis",category:"mental-health",
+    description:"24/7 crisis intervention and suicide prevention for LGBTQ+ young people under 25.",
+    eligibility:"LGBTQ+ youth under 25.",situations:["youth"],
+    link:"https://www.thetrevorproject.org",linkText:"thetrevorproject.org",phone:"1-866-488-7386 / Text START to 678-678"},
+  {name:"SAMHSA National Helpline",type:"free",category:"mental-health",
+    description:"Free, confidential, 24/7 referral service for mental health and substance use. Connects you with local treatment and support.",
+    eligibility:"Anyone. Information and referrals, not direct counseling.",forAll:true,
+    link:"https://www.samhsa.gov/find-help/national-helpline",linkText:"SAMHSA helpline",phone:"1-800-662-4357"},
+  {name:"NAMI (National Alliance on Mental Illness)",type:"free",category:"mental-health",
+    description:"Free support groups, education programs, and a helpline. Programs for individuals, families, veterans, and parents of children with mental health conditions.",
+    eligibility:"Anyone affected by mental illness — individuals, family, caregivers.",forAll:true,
+    link:"https://www.nami.org",linkText:"Find local NAMI",phone:"1-800-950-6264 / Text HELPLINE to 62640",
+    caveat:"Peer support and education, not therapy. Program availability depends on local chapter."},
+  {name:"Open Path Collective (Affordable Therapy)",type:"discount",category:"mental-health",
+    description:"Network of therapists offering sessions at $30-$80 (vs. typical $150+). In-person and telehealth.",
+    eligibility:"Anyone who cannot afford standard rates and lacks adequate insurance.",forAll:true,
+    link:"https://www.openpathcollective.org",linkText:"Find a therapist at Open Path",
+    caveat:"One-time ~$65 membership fee. Pricing set by individual therapists."},
+  {name:"Community Mental Health Centers",type:"free",category:"mental-health",
+    description:"Federally/state-funded centers providing therapy on a sliding-scale fee (based on income). Many accept Medicaid.",
+    eligibility:"Anyone. Prioritize uninsured, underinsured, low-income.",situations:["low-income"],
+    link:"https://findtreatment.gov",linkText:"Find a center at findtreatment.gov",phone:"1-800-662-4357",
+    caveat:"Wait times can be weeks to months in some areas."},
+  {name:"Employee Assistance Program (EAP)",type:"free",category:"mental-health",
+    description:"If your employer offers an EAP, you get 3-8 FREE confidential therapy sessions per issue per year. Covers stress, anxiety, depression, relationships, grief, substance use.",
+    eligibility:"Employees at companies with EAPs (~79% of companies with 50+ employees). Usually covers household members too.",insurance:["commercial"],
+    link:"#",linkText:"Ask your HR department for EAP details",
+    caveat:"Your employer never sees who uses it. Short-term only — they'll refer you for ongoing needs."},
+  {name:"Teen Line",type:"free",category:"mental-health",
+    description:"Helpline where trained teen volunteers provide peer support to other teens. Every evening 6-9 PM PT.",
+    eligibility:"Teenagers.",situations:["youth"],
+    link:"https://www.teenline.org",linkText:"teenline.org",phone:"310-855-4673 / Text TEEN to 839863",
+    caveat:"Limited hours (6-9 PM PT). For emergencies use 988 or 911."},
+  {name:"Boys Town National Hotline",type:"free",category:"mental-health",
+    description:"24/7 crisis and resource hotline for children, teens, and parents. Serves all youth regardless of gender.",
+    eligibility:"Any child, teen, or parent.",situations:["youth"],
+    link:"https://www.yourlifeyourvoice.org",linkText:"yourlifeyourvoice.org",phone:"1-800-448-3000 / Text VOICE to 20121"},
+
+  // ===== SAFETY FROM ABUSE =====
+  {name:"National Domestic Violence Hotline",type:"crisis",category:"safety",
+    description:"24/7 trained advocates providing crisis intervention, safety planning, and referrals to local resources. 200+ languages available.",
+    eligibility:"Anyone affected by domestic violence — survivors, friends, family. No documentation needed.",forAll:true,
+    link:"https://www.thehotline.org",linkText:"thehotline.org (live chat available)",phone:"1-800-799-7233 / Text START to 88788",
+    caveat:"Not law enforcement — they don't dispatch police. All contacts confidential."},
+  {name:"RAINN (Sexual Assault Hotline)",type:"crisis",category:"safety",
+    description:"24/7 confidential support for sexual violence survivors. Completely anonymous — they never ask your name.",
+    eligibility:"Anyone affected by sexual violence.",forAll:true,
+    link:"https://www.rainn.org",linkText:"rainn.org (online chat at online.rainn.org)",phone:"1-800-656-4673"},
+  {name:"National Child Abuse Hotline",type:"crisis",category:"safety",
+    description:"24/7 crisis counselors for anyone concerned about a child. 170+ languages. Helps you understand how to report in your state.",
+    eligibility:"Anyone — parents, children, caregivers, concerned individuals.",forAll:true,
+    link:"https://www.childhelp.org/hotline/",linkText:"childhelp.org",phone:"1-800-422-4453",
+    caveat:"This is NOT CPS. It provides counseling and referrals. To report abuse, contact your state CPS or call 911."},
+  {name:"StrongHearts Native Helpline",type:"crisis",category:"safety",
+    description:"24/7 confidential helpline specifically for Native Americans and Alaska Natives experiencing domestic or sexual violence.",
+    eligibility:"Native Americans, Alaska Natives, and their loved ones.",forAll:true,
+    link:"https://strongheartshelpline.org",linkText:"strongheartshelpline.org",phone:"1-844-762-8483"},
+  {name:"Find a DV Shelter Near You",type:"free",category:"safety",
+    description:"Searchable database of 3,000+ domestic violence programs. Shelters provide more than housing — also counseling, legal referrals, children's services, and help with transitional housing.",
+    eligibility:"DV survivors and their children.",forAll:true,
+    link:"https://www.domesticshelters.org/search",linkText:"Search at DomesticShelters.org",phone:"1-800-799-7233",
+    caveat:"Many shelters are at capacity. If full, advocates help find alternatives (motel vouchers, safe homes)."},
+  {name:"Free Legal Aid for Survivors",type:"free",category:"safety",
+    description:"Free civil legal help for survivors: protective orders, divorce, custody, immigration relief (U-visas, VAWA self-petitions), housing disputes.",
+    eligibility:"Low-income survivors of DV, sexual assault, stalking. Income thresholds typically 125-200% FPL.",situations:["low-income"],
+    link:"https://www.lsc.gov/what-legal-aid/find-legal-aid",linkText:"Find legal aid by zip code",
+    caveat:"Civil matters only. Demand often exceeds capacity."},
+  {name:"Crime Victims Compensation (VOCA)",type:"free",category:"safety",
+    description:"Every state administers funds that can cover medical bills, therapy, lost income, relocation costs, and funeral expenses for crime victims including DV survivors.",
+    eligibility:"Victims of crime. Awards vary by state, often up to $25,000.",forAll:true,
+    link:"https://ovc.ojp.gov/topics/victim-compensation",linkText:"Find your state's program",
+    caveat:"A police report is often (not always) required. Processing times vary by state."},
+
+  // ===== DISABILITY =====
+  {name:"SSI (Supplemental Security Income)",type:"free",category:"disability",
+    description:"Monthly federal payments ($994/mo individual, $1,491/mo couple in 2026) for people with limited income who are aged 65+, blind, or disabled. Many states add more.",
+    eligibility:"Age 65+, blind, or disabled. Income under ~$2,073/mo earned. Assets under $2,000 individual / $3,000 couple. No work history required.",
+    situations:["low-income","senior","disabled"],
+    link:"https://www.ssa.gov/ssi/",linkText:"Learn about SSI at SSA.gov",phone:"1-800-772-1213",
+    caveat:"Initial approval rate is only ~20-30%. Many succeed on appeal. Processing takes 3-6 months. Consider a disability attorney (free unless you win)."},
+  {name:"SSDI (Social Security Disability Insurance)",type:"free",category:"disability",
+    description:"Monthly benefits for workers who become disabled and can no longer work. Amount based on your earnings history. Leads to Medicare eligibility after 24 months.",
+    eligibility:"Disabled, can't do substantial gainful activity (earning >$1,690/mo). Need enough work credits (generally ~5 years of work in last 10 years).",
+    situations:["disabled"],
+    link:"https://www.ssa.gov/applyfordisability/",linkText:"Apply for disability at SSA.gov",phone:"1-800-772-1213",
+    caveat:"5-month waiting period. ~2/3 of initial applications denied. Many win on appeal — consider a disability attorney (paid only if you win, capped at 25% of back pay up to $7,200)."},
+  {name:"Vocational Rehabilitation",type:"free",category:"disability",
+    description:"Free federal-state program helping people with disabilities prepare for, find, and keep jobs. Can include job training, education (even college tuition), assistive technology, and transportation.",
+    eligibility:"Physical or mental impairment creating substantial barrier to employment.",situations:["disabled"],
+    link:"https://rsa.ed.gov/",linkText:"Find your state's VR agency",
+    caveat:"May have waitlists. States must prioritize most significant disabilities first."},
+  {name:"ABLE Accounts (Tax-Free Savings)",type:"rights",category:"disability",
+    description:"Save up to $20,000/year in a tax-advantaged account WITHOUT losing SSI or Medicaid. Starting 2026: disability onset before age 46 qualifies (expanded from 26).",
+    eligibility:"Blind or disabled with onset before age 46 (as of 2026). Must be SSI/SSDI eligible or file disability certification.",situations:["disabled"],
+    link:"https://www.ablenrc.org",linkText:"Find your state's ABLE program",
+    caveat:"SSI: balances up to $100,000 excluded from resource limit. You can enroll in any state's program."},
+  {name:"Protection & Advocacy (Free Legal Help)",type:"rights",category:"disability",
+    description:"Every state has a federally mandated P&A agency providing free legal advocacy for people with disabilities — abuse investigations, education rights, employment, housing, healthcare.",
+    eligibility:"People with any type of disability.",situations:["disabled"],
+    link:"https://www.ndrn.org",linkText:"Find your state's P&A at NDRN.org",
+    caveat:"May have limited capacity and prioritize certain case types."},
+  {name:"ADA Complaint Filing",type:"rights",category:"disability",
+    description:"If you've been discriminated against because of a disability — at work, a business, or government services — you can file a formal complaint.",
+    eligibility:"Anyone with a disability who experienced discrimination.",situations:["disabled"],
+    link:"https://www.ada.gov/file-a-complaint/",linkText:"File a complaint at ADA.gov",phone:"800-514-0301",
+    caveat:"Employment complaints go to EEOC (file within 180-300 days). Other complaints go to DOJ."},
+  {name:"Assistive Technology Programs",type:"free",category:"disability",
+    description:"Every state has a federally funded program to help you try, borrow, and find funding for assistive devices — wheelchairs, communication devices, screen readers, and more.",
+    eligibility:"People with disabilities of all ages. No income requirement for most services.",situations:["disabled"],
+    link:"https://ataporg.org",linkText:"Find your state's AT program",
+    caveat:"Programs help you access devices, not typically buy them outright. They can help find funding sources."},
+  {name:"VA Veteran Readiness & Employment",type:"free",category:"disability",
+    description:"Career counseling, job training, education, resume help, and job placement for veterans with service-connected disabilities.",
+    eligibility:"Veterans with service-connected disability rating of 10% or higher.",situations:["veteran","disabled"],
+    link:"https://www.va.gov/careers-employment/vocational-rehabilitation/",linkText:"Apply at VA.gov",phone:"1-877-222-8387"},
+
+  // ===== UNIVERSAL =====
+  {name:"211 — Your Local Everything Resource",type:"free",category:"all",
+    description:"Dial 211 from any phone for a trained specialist who connects you with local help — food, housing, utilities, healthcare, mental health, and more. Free, confidential, 24/7.",
+    eligibility:"Anyone. No requirements.",forAll:true,
+    link:"https://www.211.org",linkText:"211.org",phone:"Dial 211"},
+  {name:"Benefits.gov",type:"free",category:"all",
+    description:"Federal tool checking your eligibility across 1,000+ government programs.",
+    eligibility:"Anyone.",forAll:true,
+    link:"https://www.benefits.gov/benefit-finder",linkText:"Start the questionnaire at Benefits.gov"},
+  {name:"NCOA BenefitsCheckUp (Seniors)",type:"free",category:"all",
+    description:"Free tool for older adults finding federal, state, and private programs — medications, food, utilities, housing, tax relief.",
+    eligibility:"Designed for 55+, but anyone can use it.",situations:["senior"],
+    link:"https://benefitscheckup.org",linkText:"BenefitsCheckUp.org"}
 ];
 
 function showResults() {
-  const need = answers[1];
-  const insurance = answers[2];
-  const situations = answers[3] || [];
+  const need = answers[1], insurance = answers[2], situations = answers[3] || [];
   const zip = document.getElementById('zipInput').value;
   const state = getStateFromZip(zip);
-
-  // Filter programs
   let matched = programs.filter(p => {
-    // Category match
     if (p.category !== need && p.category !== 'all') return false;
-
-    // Not eligible based on insurance
     if (p.notEligible && p.notEligible.includes(insurance)) return false;
-
-    // Insurance-specific programs
     if (p.insurance && !p.forAll && !p.insurance.includes(insurance)) return false;
-
     return true;
   });
-
-  // Score and sort by relevance
   matched.sort((a, b) => {
-    let scoreA = 0, scoreB = 0;
-
-    // Boost programs matching situations
-    if (a.situations) {
-      scoreA += a.situations.filter(s => situations.includes(s)).length * 10;
-    }
-    if (b.situations) {
-      scoreB += b.situations.filter(s => situations.includes(s)).length * 10;
-    }
-
-    // Boost free over discount over copay
-    if (a.type === 'free') scoreA += 5;
-    if (a.type === 'discount') scoreA += 3;
-    if (b.type === 'free') scoreB += 5;
-    if (b.type === 'discount') scoreB += 3;
-
-    // Boost universal programs slightly less
-    if (a.forAll) scoreA += 1;
-    if (b.forAll) scoreB += 1;
-
-    return scoreB - scoreA;
+    let sa = 0, sb = 0;
+    if (a.situations) sa += a.situations.filter(s => situations.includes(s)).length * 10;
+    if (b.situations) sb += b.situations.filter(s => situations.includes(s)).length * 10;
+    const typeScore = {crisis:8,free:5,discount:3,copay:2,rights:4};
+    sa += typeScore[a.type]||0; sb += typeScore[b.type]||0;
+    if (a.forAll) sa += 1; if (b.forAll) sb += 1;
+    return sb - sa;
   });
-
-  // Render
-  const typeLabels = { 'free': 'May Be Free', 'discount': 'Reduced Cost', 'copay': 'Copay Help' };
-  const typeClasses = { 'free': 'type-free', 'discount': 'type-discount', 'copay': 'type-copay' };
-
-  // Group into specific and general
   const specific = matched.filter(p => p.category === need);
   const general = matched.filter(p => p.category === 'all');
-
   let html = '';
-
   if (specific.length > 0) {
-    html += `<div class="section-label">Programs for your situation</div>`;
+    html += '<div class="section-label">Programs for your situation</div>';
     html += specific.map(renderCard).join('');
   }
-
   if (general.length > 0) {
-    html += `<div class="section-label">General resources</div>`;
+    html += '<div class="section-label">General resources</div>';
     html += general.map(renderCard).join('');
   }
-
   document.getElementById('results-list').innerHTML = html;
   document.getElementById('results-summary').textContent =
-    `Found ${matched.length} programs based on your answers.` +
-    (state ? ` Showing results relevant to ${state}.` : '');
-
+    `Found ${matched.length} programs based on your answers.` + (state ? ` Showing results relevant to ${state}.` : '');
   document.getElementById('wizard').style.display = 'none';
   document.getElementById('results').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderCard(p) {
-  const typeLabels = { 'free': 'May Be Free', 'discount': 'Reduced Cost', 'copay': 'Copay Help' };
-  const typeClasses = { 'free': 'type-free', 'discount': 'type-discount', 'copay': 'type-copay' };
-
-  return `
-    <div class="result-card">
-      <h3>${p.name}</h3>
-      <span class="result-type ${typeClasses[p.type]}">${typeLabels[p.type]}</span>
-      <p>${p.description}</p>
-      <div class="eligibility">
-        <strong>Who qualifies</strong>
-        ${p.eligibility}
-      </div>
-      <a href="${p.link}" target="_blank" rel="noopener" class="result-link">${p.linkText || 'Learn more'}</a>
-      ${p.phone ? `<span class="result-phone">${p.phone}</span>` : ''}
-      ${p.caveat ? `<div class="caveat">${p.caveat}</div>` : ''}
-    </div>
-  `;
+  const labels = {free:'May Be Free',discount:'Reduced Cost',copay:'Copay Help',crisis:'Crisis / Immediate Help',rights:'Rights & Advocacy'};
+  const classes = {free:'type-free',discount:'type-discount',copay:'type-copay',crisis:'type-crisis',rights:'type-rights'};
+  return `<div class="result-card">
+    <h3>${p.name}</h3>
+    <span class="result-type ${classes[p.type]}">${labels[p.type]}</span>
+    <p>${p.description}</p>
+    <div class="eligibility"><strong>Who qualifies</strong>${p.eligibility}</div>
+    ${p.link && p.link !== '#' ? `<a href="${p.link}" target="_blank" rel="noopener" class="result-link">${p.linkText||'Learn more'}</a>` : `<span class="result-link">${p.linkText||''}</span>`}
+    ${p.phone ? `<span class="result-phone">${p.phone}</span>` : ''}
+    ${p.caveat ? `<div class="caveat">${p.caveat}</div>` : ''}
+  </div>`;
 }
 
 function startOver() {
-  answers[1] = null; answers[2] = null; answers[3] = null;
+  answers[1]=null;answers[2]=null;answers[3]=null;
   multiSelections.clear();
   document.getElementById('zipInput').value = '';
   document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
@@ -951,6 +652,5 @@ function startOver() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 </script>
-
 </body>
 </html>

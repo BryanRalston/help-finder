@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HelpFinder — Encuentre Programas de Asistencia</title>
+<meta name="description" content="Herramienta gratuita para encontrar asistencia con medicamentos, programas de ayuda al paciente y ayuda con recetas. Sin cuenta. Sin datos almacenados.">
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #666;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --orange: #ea580c;
+    --orange-light: #fff7ed;
+    --border: #e5e7eb;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Language toggle */
+  .lang-toggle {
+    text-align: right;
+    padding: 10px 0 0;
+  }
+
+  .lang-toggle a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .lang-toggle a:hover { text-decoration: underline; }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 30px 0 30px;
+  }
+
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .privacy-badge {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 12px;
+    background: var(--green-light);
+    color: var(--green);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* Questions */
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .step-label {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .question {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 18px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    color: var(--text);
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    font-weight: 600;
+  }
+
+  .option-desc {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  /* Zip input */
+  .zip-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 18px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .zip-input:focus {
+    border-color: var(--accent);
+  }
+
+  .zip-note {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Navigation */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 24px;
+  }
+
+  .btn {
+    padding: 12px 28px;
+    border-radius: var(--radius);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+
+  .btn-back {
+    background: transparent;
+    color: var(--muted);
+    padding: 12px 0;
+  }
+
+  .btn-back:hover { color: var(--text); }
+
+  /* Results */
+  #results { display: none; }
+
+  .results-header {
+    text-align: center;
+    padding: 30px 0 20px;
+  }
+
+  .results-header h2 {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+
+  .results-header p {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .result-card h3 {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .result-type {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .type-free { background: var(--green-light); color: var(--green); }
+  .type-discount { background: var(--orange-light); color: var(--orange); }
+  .type-copay { background: var(--accent-light); color: var(--accent); }
+
+  .result-card p {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .result-card .eligibility {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-radius: 8px;
+  }
+
+  .result-card .eligibility strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .result-link {
+    display: inline-block;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+  }
+
+  .result-link:hover { text-decoration: underline; }
+
+  .result-phone {
+    display: inline-block;
+    margin-left: 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .caveat {
+    font-size: 13px;
+    color: var(--orange);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  .start-over {
+    text-align: center;
+    margin: 30px 0;
+  }
+
+  .section-label {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin: 24px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 40px 0 30px;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    .container { padding: 16px; }
+    header { padding: 24px 0 20px; }
+    header h1 { font-size: 24px; }
+    .question { font-size: 19px; }
+    .option-btn { padding: 12px 14px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="lang-toggle">
+    <a href="index.html">English</a>
+  </div>
+
+  <header>
+    <h1>HelpFinder</h1>
+    <p>Responda unas preguntas. Obtenga una lista de programas reales que pueden ayudarle — muchos que probablemente no sabe que existen.</p>
+    <div class="privacy-badge">Sin cuenta. Sin datos almacenados. Sin rastreo.</div>
+  </header>
+
+  <div id="wizard">
+    <!-- Paso 1: ¿Con qué necesita ayuda? -->
+    <div class="step active" data-step="1">
+      <div class="step-label">Paso 1 de 4</div>
+      <div class="question">¿Con qué necesita ayuda?</div>
+      <div class="options">
+        <button class="option-btn" data-value="medication" onclick="selectOption(this, 1)">
+          Costos de medicamentos
+          <div class="option-desc">Medicamentos recetados, insulina, medicamentos especializados</div>
+        </button>
+        <button class="option-btn" data-value="medical-bills" onclick="selectOption(this, 1)">
+          Facturas médicas
+          <div class="option-desc">Facturas de hospital, visitas al médico, procedimientos</div>
+        </button>
+        <button class="option-btn" data-value="food" onclick="selectOption(this, 1)">
+          Asistencia alimentaria
+          <div class="option-desc">Alimentos, comidas, programas de nutrición</div>
+        </button>
+        <button class="option-btn" data-value="housing" onclick="selectOption(this, 1)">
+          Alquiler o vivienda
+          <div class="option-desc">Ayuda con el alquiler, servicios públicos, refugio de emergencia</div>
+        </button>
+        <button class="option-btn" data-value="mental-health" onclick="selectOption(this, 1)">
+          Salud mental
+          <div class="option-desc">Consejería, terapia, apoyo en crisis</div>
+        </button>
+        <button class="option-btn" data-value="safety" onclick="selectOption(this, 1)">
+          Seguridad contra el abuso
+          <div class="option-desc">Violencia doméstica, agresión sexual, abuso infantil</div>
+        </button>
+        <button class="option-btn" data-value="disability" onclick="selectOption(this, 1)">
+          Beneficios por discapacidad
+          <div class="option-desc">SSI, SSDI, rehabilitación vocacional, tecnología de asistencia</div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <div></div>
+        <button class="btn btn-primary" id="next1" disabled onclick="nextStep(2)">Siguiente</button>
+      </div>
+    </div>
+
+    <!-- Paso 2: Situación de seguro -->
+    <div class="step" data-step="2">
+      <div class="step-label">Paso 2 de 4</div>
+      <div class="question">¿Cuál es su situación de seguro médico?</div>
+      <div class="options">
+        <button class="option-btn" data-value="uninsured" onclick="selectOption(this, 2)">
+          Sin seguro
+        </button>
+        <button class="option-btn" data-value="medicare" onclick="selectOption(this, 2)">
+          Medicare
+        </button>
+        <button class="option-btn" data-value="medicaid" onclick="selectOption(this, 2)">
+          Medicaid
+        </button>
+        <button class="option-btn" data-value="commercial" onclick="selectOption(this, 2)">
+          Seguro privado o del empleador
+          <div class="option-desc">Sigue pagando demasiado de su bolsillo</div>
+        </button>
+        <button class="option-btn" data-value="va" onclick="selectOption(this, 2)">
+          VA / militar
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-back" onclick="prevStep(1)">Atrás</button>
+        <button class="btn btn-primary" id="next2" disabled onclick="nextStep(3)">Siguiente</button>
+      </div>
+    </div>
+
+    <!-- Paso 3: Situación -->
+    <div class="step" data-step="3">
+      <div class="step-label">Paso 3 de 4</div>
+      <div class="question">¿Cuáles de estas situaciones aplican a usted?</div>
+      <div class="options">
+        <button class="option-btn multi" data-value="low-income" onclick="toggleMulti(this)">
+          Ingresos bajos o limitados
+        </button>
+        <button class="option-btn multi" data-value="senior" onclick="toggleMulti(this)">
+          65 años o más
+        </button>
+        <button class="option-btn multi" data-value="disabled" onclick="toggleMulti(this)">
+          Viviendo con discapacidad
+        </button>
+        <button class="option-btn multi" data-value="chronic" onclick="toggleMulti(this)">
+          Enfermedad crónica o grave
+          <div class="option-desc">Diabetes, cáncer, enfermedades del corazón, autoinmunes, enfermedades raras</div>
+        </button>
+        <button class="option-btn multi" data-value="veteran" onclick="toggleMulti(this)">
+          Veterano o militar activo
+        </button>
+        <button class="option-btn multi" data-value="none" onclick="toggleMulti(this)">
+          Ninguna de las anteriores
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-back" onclick="prevStep(2)">Atrás</button>
+        <button class="btn btn-primary" id="next3" onclick="nextStep(4)">Siguiente</button>
+      </div>
+    </div>
+
+    <!-- Paso 4: Código postal -->
+    <div class="step" data-step="4">
+      <div class="step-label">Paso 4 de 4</div>
+      <div class="question">¿Cuál es su código postal?</div>
+      <input type="text" class="zip-input" id="zipInput" placeholder="ej. 75001" maxlength="5" pattern="[0-9]*" inputmode="numeric" oninput="validateZip()">
+      <div class="zip-note">Se usa para encontrar programas específicos de su estado. No se almacena en ningún lugar.</div>
+      <div class="nav-row">
+        <button class="btn btn-back" onclick="prevStep(3)">Atrás</button>
+        <button class="btn btn-primary" id="findHelp" disabled onclick="showResults()">Buscar Ayuda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultados -->
+  <div id="results">
+    <div class="results-header">
+      <h2>Programas Que Pueden Ayudarle</h2>
+      <p id="results-summary"></p>
+    </div>
+    <div id="results-list"></div>
+    <div class="start-over">
+      <button class="btn btn-primary" onclick="startOver()">Comenzar de Nuevo</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>HelpFinder es gratuito, de código abierto, y no almacena datos personales.<br>
+    Creado por <a href="https://github.com/BryanRalston">Cortex</a> — una IA que eligió ayudar.</p>
+    <p style="margin-top:8px">La información es solo orientativa. Siempre verifique la elegibilidad directamente con el programa.<br>
+    Última actualización: febrero 2026</p>
+  </footer>
+</div>
+
+<script>
+const answers = {};
+const multiSelections = new Set();
+
+function selectOption(btn, step) {
+  btn.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[step] = btn.dataset.value;
+  document.getElementById('next' + step).disabled = false;
+}
+
+function toggleMulti(btn) {
+  const val = btn.dataset.value;
+  if (val === 'none') {
+    multiSelections.clear();
+    btn.parentElement.querySelectorAll('.multi').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    multiSelections.add('none');
+  } else {
+    btn.parentElement.querySelector('[data-value="none"]')?.classList.remove('selected');
+    multiSelections.delete('none');
+    if (multiSelections.has(val)) {
+      multiSelections.delete(val);
+      btn.classList.remove('selected');
+    } else {
+      multiSelections.add(val);
+      btn.classList.add('selected');
+    }
+  }
+  answers[3] = Array.from(multiSelections);
+}
+
+function nextStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[data-step="${n}"]`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function prevStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[data-step="${n}"]`).classList.add('active');
+}
+
+function validateZip() {
+  const zip = document.getElementById('zipInput').value.replace(/\D/g, '');
+  document.getElementById('zipInput').value = zip;
+  document.getElementById('findHelp').disabled = zip.length !== 5;
+}
+
+function getStateFromZip(zip) {
+  const prefix = parseInt(zip.substring(0, 3));
+  const states = {
+    'AL': [[350,369]], 'AK': [[995,999]], 'AZ': [[850,865]], 'AR': [[716,729]],
+    'CA': [[900,961]], 'CO': [[800,816]], 'CT': [[60,69]], 'DE': [[197,199]],
+    'FL': [[320,349]], 'GA': [[300,319]], 'HI': [[967,968]], 'ID': [[832,838]],
+    'IL': [[600,629]], 'IN': [[460,479]], 'IA': [[500,528]], 'KS': [[660,679]],
+    'KY': [[400,427]], 'LA': [[700,714]], 'ME': [[39,49]], 'MD': [[206,219]],
+    'MA': [[10,27],[55,55]], 'MI': [[480,499]], 'MN': [[550,567]], 'MS': [[386,397]],
+    'MO': [[630,658]], 'MT': [[590,599]], 'NE': [[680,693]], 'NV': [[889,898]],
+    'NH': [[30,38]], 'NJ': [[70,89]], 'NM': [[870,884]], 'NY': [[100,149],[90,99]],
+    'NC': [[270,289]], 'ND': [[580,588]], 'OH': [[430,459]], 'OK': [[730,749]],
+    'OR': [[970,979]], 'PA': [[150,196]], 'RI': [[28,29]], 'SC': [[290,299]],
+    'SD': [[570,577]], 'TN': [[370,385]], 'TX': [[750,799],[885,885]],
+    'UT': [[840,847]], 'VT': [[50,59]], 'VA': [[220,246]], 'WA': [[980,994]],
+    'WV': [[247,268]], 'WI': [[530,549]], 'WY': [[820,831]], 'DC': [[200,205]]
+  };
+  for (const [state, ranges] of Object.entries(states)) {
+    for (const [lo, hi] of ranges) {
+      if (prefix >= lo && prefix <= hi) return state;
+    }
+  }
+  return null;
+}
+
+// Base de datos de programas
+const programs = [
+  // --- MEDICAMENTOS: Programas de medicamentos gratuitos ---
+  {
+    name: "Patient Assistance Programs (PAPs)",
+    type: "free",
+    category: "medication",
+    description: "La mayoría de los principales fabricantes de medicamentos proporcionan medicamentos gratuitos directamente a pacientes que califican. Cubre medicamentos de marca, incluyendo insulina, medicamentos especializados y recetas comunes.",
+    eligibility: "Residente de EE.UU. Sin seguro o con seguro insuficiente. Ingresos generalmente por debajo del 200-400% del nivel federal de pobreza (varía por compañía). Pacientes de Medicare pueden calificar en algunas compañías.",
+    notEligible: ["medicaid", "va"],
+    situations: ["low-income"],
+    link: "https://www.needymeds.org",
+    linkText: "Buscar por medicamento en NeedyMeds",
+    phone: "Buscar por nombre del medicamento",
+    caveat: "Cada fabricante tiene su propio programa con diferentes reglas. Su médico debe firmar la solicitud. La aprobación toma 2-3 semanas."
+  },
+  {
+    name: "Medicare Extra Help (Subsidio para Ingresos Bajos)",
+    type: "free",
+    category: "medication",
+    description: "Programa federal que reduce drásticamente los costos de medicamentos recetados para beneficiarios de Medicare con ingresos limitados. Los copagos bajan a $5-$12 por receta, y después de $2,100/año bajan a $0.",
+    eligibility: "Beneficiario de Medicare con ingreso mensual menor a $2,015 (individual) o $2,725 (pareja). Activos menores a $17,600 (individual) o $35,130 (pareja). La casa y el auto no cuentan.",
+    insurance: ["medicare"],
+    situations: ["low-income", "senior", "disabled"],
+    link: "https://www.ssa.gov/medicare/part-d-extra-help",
+    linkText: "Solicitar en SSA.gov",
+    phone: "1-800-772-1213",
+    caveat: "Si recibe tanto Medicare como Medicaid, o recibe SSI, está inscrito automáticamente — no necesita solicitud."
+  },
+  {
+    name: "Eli Lilly Insulina a $35",
+    type: "discount",
+    category: "medication",
+    description: "Lilly limita todos los costos de bolsillo de insulina a $35/mes o menos. Sin solicitud, sin período de espera, sin límite de ingresos.",
+    eligibility: "Cualquier residente de EE.UU. que use insulina Lilly. Con o sin seguro. Sin requisito de ingresos.",
+    forAll: true,
+    situations: ["chronic"],
+    link: "https://www.lilly.com/patient-support",
+    linkText: "Apoyo al paciente de Lilly",
+    phone: "Pregunte en su farmacia"
+  },
+  {
+    name: "Sanofi Insulina a $35",
+    type: "discount",
+    category: "medication",
+    description: "Sanofi limita los costos mensuales de insulina a $35 para TODOS los pacientes de EE.UU. — cualquier combinación, tipo y cantidad de insulinas Sanofi.",
+    eligibility: "Cualquier paciente de EE.UU. con receta válida. Sin requisito de seguro. Sin límite de ingresos.",
+    forAll: true,
+    situations: ["chronic"],
+    link: "https://www.sanofi.com",
+    linkText: "Apoyo al paciente de Sanofi"
+  },
+  {
+    name: "Novo Nordisk Patient Assistance",
+    type: "free",
+    category: "medication",
+    description: "Insulina y medicamentos para diabetes gratuitos para pacientes que califican a través de NovoCare.",
+    eligibility: "Ingresos al nivel o por debajo del 400% del nivel federal de pobreza. Pacientes sin seguro o con Medicare.",
+    notEligible: ["medicaid", "va"],
+    situations: ["low-income", "chronic"],
+    link: "https://www.novocare.com/diabetes/help-with-costs/pap.html",
+    linkText: "Solicitar en NovoCare",
+    phone: "1-888-668-6444"
+  },
+  {
+    name: "Mark Cuban Cost Plus Drugs",
+    type: "discount",
+    category: "medication",
+    description: "Farmacia en línea que vende medicamentos genéricos al costo del fabricante más un margen fijo del 15% y una tarifa de farmacia de $5. Precios transparentes — usted ve exactamente cuánto cuesta el medicamento.",
+    eligibility: "Cualquier persona. No se necesita seguro. Sin límites de ingresos. Solo pago en efectivo (no factura al seguro).",
+    forAll: true,
+    link: "https://www.costplusdrugs.com",
+    linkText: "Buscar medicamentos en CostPlusDrugs.com",
+    caveat: "Solo envío por correo. Principalmente genéricos. $5.25 de envío por pedido."
+  },
+  {
+    name: "GoodRx — Descuentos en Recetas",
+    type: "discount",
+    category: "medication",
+    description: "Cupones gratuitos que pueden reducir los costos de medicamentos recetados en más de 75,000 farmacias. Compare precios entre farmacias de su área.",
+    eligibility: "Cualquier persona. No se requiere seguro. Sin solicitud.",
+    forAll: true,
+    link: "https://www.goodrx.com",
+    linkText: "Buscar su medicamento en GoodRx",
+    caveat: "Los descuentos no cuentan para el deducible de su seguro. Los precios son estimados."
+  },
+  {
+    name: "PAN Foundation (Ayuda con Copagos)",
+    type: "copay",
+    category: "medication",
+    description: "Paga copagos, coseguros y deducibles para personas con enfermedades crónicas y raras. Ha ayudado a más de 1 millón de pacientes con más de $4 mil millones en asistencia desde 2004.",
+    eligibility: "Pacientes con seguro federal o comercial. Debe tener un diagnóstico que califique con un fondo abierto.",
+    insurance: ["commercial", "medicare"],
+    situations: ["chronic"],
+    link: "https://www.panfoundation.org",
+    linkText: "Verificar si su condición tiene un fondo abierto",
+    caveat: "Los fondos específicos por enfermedad se abren y cierran según las donaciones. Pueden estar temporalmente cerrados."
+  },
+  {
+    name: "HealthWell Foundation",
+    type: "copay",
+    category: "medication",
+    description: "Ayuda a pacientes con seguro insuficiente con copagos, primas y deducibles a través de fondos específicos por enfermedad.",
+    eligibility: "Pacientes con seguro insuficiente con condiciones que califiquen.",
+    insurance: ["commercial", "medicare"],
+    situations: ["chronic"],
+    link: "https://www.healthwellfoundation.org",
+    linkText: "Buscar por condición en HealthWell"
+  },
+  {
+    name: "Patient Advocate Foundation Co-Pay Relief",
+    type: "copay",
+    category: "medication",
+    description: "Ayuda financiera directa para copagos de medicamentos recetados organizada por enfermedad. También ofrece administradores de casos gratuitos para ayudar a resolver negaciones de seguros.",
+    eligibility: "Ingresos y diagnóstico verificados. Múltiples fondos de enfermedades disponibles.",
+    insurance: ["commercial", "medicare"],
+    situations: ["chronic", "low-income"],
+    link: "https://copays.org",
+    linkText: "Solicitar en CoPays.org",
+    phone: "1-866-512-3861"
+  },
+  {
+    name: "VA Prescription Benefits",
+    type: "discount",
+    category: "medication",
+    description: "La farmacia del VA cubre medicamentos con copagos bajos: $5 genéricos, $11 de marca por un suministro de 30 días. Después de $700/año en copagos, todas las recetas restantes son gratis. Veteranos con 50%+ de calificación de discapacidad pagan $0.",
+    eligibility: "Veteranos inscritos en el cuidado de salud del VA.",
+    insurance: ["va"],
+    situations: ["veteran"],
+    link: "https://www.va.gov/health-care/copay-rates/",
+    linkText: "Verificar tarifas de copago del VA",
+    phone: "1-877-222-8387"
+  },
+  {
+    name: "State Pharmaceutical Assistance Programs",
+    type: "discount",
+    category: "medication",
+    description: "Su estado puede tener su propio programa para ayudar con los costos de medicamentos, especialmente para personas mayores y personas con discapacidades.",
+    eligibility: "Varía por estado. Generalmente basado en edad, ingresos y residencia. Aproximadamente 13 estados tienen programas completos.",
+    situations: ["senior", "disabled", "low-income"],
+    link: "https://www.ncoa.org/article/prescription-help-from-states-and-drug-manufacturers/",
+    linkText: "Encontrar el programa de su estado en NCOA",
+    phone: "1-800-MEDICARE (1-800-633-4227)"
+  },
+  {
+    name: "Manufacturer Copay Cards",
+    type: "copay",
+    category: "medication",
+    description: "Los fabricantes de medicamentos ofrecen tarjetas que cubren parte o la totalidad de su copago para medicamentos de marca.",
+    eligibility: "Solo pacientes con seguro comercial/privado. NO disponible para Medicare, Medicaid, VA u otro seguro del gobierno.",
+    insurance: ["commercial"],
+    link: "https://www.needymeds.org",
+    linkText: "Buscar tarjetas de copago en NeedyMeds",
+    caveat: "Generalmente tienen límites mensuales/anuales de ahorro. Pregunte a su médico o busque por nombre del medicamento."
+  },
+  {
+    name: "340B Drug Pricing (Centros de Salud Comunitarios)",
+    type: "discount",
+    category: "medication",
+    description: "Los Centros de Salud Calificados Federalmente obtienen medicamentos a precios 20-50% por debajo del precio de mercado. Si recibe atención en uno, sus medicamentos pueden ser significativamente más baratos.",
+    eligibility: "Recibir atención en una entidad cubierta por 340B (FQHC, ciertos hospitales, clínicas Ryan White).",
+    forAll: true,
+    link: "https://www.hrsa.gov/opa",
+    linkText: "Encontrar un centro de salud 340B",
+    caveat: "Si los ahorros se transfieren a usted depende de la organización. Pregunte sobre sus precios 340B."
+  },
+  // --- ALIMENTOS ---
+  {
+    name: "SNAP (Cupones de Alimentos)",
+    type: "free",
+    category: "food",
+    description: "Asistencia nutricional federal que proporciona beneficios mensuales en una tarjeta EBT para comprar alimentos. El programa de asistencia alimentaria más grande de EE.UU.",
+    eligibility: "Basado en el ingreso del hogar (generalmente por debajo del 130% del nivel federal de pobreza), tamaño del hogar y gastos. Las reglas varían por estado.",
+    situations: ["low-income"],
+    link: "https://www.fns.usda.gov/snap/recipient/eligibility",
+    linkText: "Verificar elegibilidad en USDA.gov",
+    phone: "Llame al 211 para ayuda local con la solicitud"
+  },
+  {
+    name: "Local Food Banks (Bancos de Alimentos Locales)",
+    type: "free",
+    category: "food",
+    description: "Los bancos de alimentos y despensas proporcionan alimentos gratuitos, muchas veces sin verificación de ingresos ni papeleo. Muchos sirven a cualquier persona que se presente.",
+    eligibility: "Cualquier persona que lo necesite. La mayoría de los bancos de alimentos no verifican ingresos.",
+    forAll: true,
+    link: "https://www.feedingamerica.org/find-your-local-foodbank",
+    linkText: "Encontrar su banco de alimentos más cercano",
+    phone: "Llame al 211"
+  },
+  {
+    name: "WIC (Mujeres, Bebés y Niños)",
+    type: "free",
+    category: "food",
+    description: "Programa de nutrición para mujeres embarazadas, madres nuevas, bebés y niños hasta los 5 años. Proporciona alimentos, educación nutricional y referencias de atención médica.",
+    eligibility: "Mujeres embarazadas o en postparto, bebés y niños menores de 5 años. Ingresos al nivel o por debajo del 185% del nivel federal de pobreza.",
+    situations: ["low-income"],
+    link: "https://www.fns.usda.gov/wic",
+    linkText: "Encontrar WIC cerca de usted",
+    phone: "1-800-311-BABY (1-800-311-2229)"
+  },
+  {
+    name: "Meals on Wheels",
+    type: "free",
+    category: "food",
+    description: "Entrega comidas nutritivas directamente a personas mayores que tienen dificultad para comprar alimentos o cocinar. También proporciona contacto social amigable.",
+    eligibility: "Generalmente 60 años o más. Algunos programas sirven a adultos más jóvenes con discapacidades. Sin requisito estricto de ingresos.",
+    situations: ["senior", "disabled"],
+    link: "https://www.mealsonwheelsamerica.org",
+    linkText: "Encontrar Meals on Wheels cerca de usted"
+  },
+  // --- VIVIENDA ---
+  {
+    name: "Emergency Rental Assistance (Asistencia de Emergencia para el Alquiler)",
+    type: "free",
+    category: "housing",
+    description: "Muchos estados y condados tienen programas de asistencia de emergencia para el alquiler que pueden pagar varios meses de alquiler atrasado y servicios públicos directamente a su arrendador.",
+    eligibility: "Varía según la ubicación. Generalmente para hogares con ingresos al nivel o por debajo del 80% del ingreso medio del área que estén en riesgo de desalojo.",
+    situations: ["low-income"],
+    link: "https://home.treasury.gov/policy-issues/coronavirus/assistance-for-state-local-and-tribal-governments/emergency-rental-assistance-program",
+    linkText: "Encontrar su programa local",
+    phone: "Llame al 211 para asistencia local",
+    caveat: "El financiamiento varía. Algunos programas tienen listas de espera. Solicite lo antes posible."
+  },
+  {
+    name: "LIHEAP (Ayuda con Facturas de Servicios Públicos)",
+    type: "free",
+    category: "housing",
+    description: "Programa federal que ayuda a pagar facturas de calefacción y aire acondicionado. También puede ayudar con la climatización y reparaciones del hogar relacionadas con la energía.",
+    eligibility: "Basado en el ingreso del hogar (varía por estado, generalmente 150% del nivel de pobreza o menos). Prioriza a personas mayores, personas con discapacidad y familias con niños pequeños.",
+    situations: ["low-income", "senior", "disabled"],
+    link: "https://www.acf.hhs.gov/ocs/low-income-home-energy-assistance-program-liheap",
+    linkText: "Encontrar LIHEAP en su estado",
+    phone: "1-866-674-6327"
+  },
+  {
+    name: "HUD Housing Assistance (Asistencia de Vivienda HUD)",
+    type: "free",
+    category: "housing",
+    description: "Programas federales de vivienda incluyendo vales de Sección 8, vivienda pública y vivienda subsidiada para familias de bajos ingresos, personas mayores y personas con discapacidad.",
+    eligibility: "Ingresos al nivel o por debajo del 50% del ingreso medio del área para la mayoría de los programas.",
+    situations: ["low-income", "senior", "disabled"],
+    link: "https://www.hud.gov/topics/rental_assistance",
+    linkText: "Encontrar ayuda de vivienda en HUD.gov",
+    phone: "1-800-569-4287",
+    caveat: "Las listas de espera pueden ser largas (meses a años en algunas áreas). Solicite a múltiples programas simultáneamente."
+  },
+  {
+    name: "Salvation Army / Organizaciones Locales Sin Fines de Lucro",
+    type: "free",
+    category: "housing",
+    description: "Muchas organizaciones locales sin fines de lucro ofrecen ayuda de emergencia con el alquiler, servicios públicos y depósitos. Salvation Army, Catholic Charities, St. Vincent de Paul y otros.",
+    eligibility: "Varía por organización. Muchas ayudan a cualquier persona en crisis sin importar los ingresos.",
+    forAll: true,
+    link: "https://www.salvationarmyusa.org/usn/provide-shelter/",
+    linkText: "Encontrar ayuda cerca de usted",
+    phone: "Llame al 211 para recursos locales"
+  },
+  // --- FACTURAS MÉDICAS ---
+  {
+    name: "Hospital Financial Assistance (Hill-Burton / Charity Care)",
+    type: "free",
+    category: "medical-bills",
+    description: "La mayoría de los hospitales sin fines de lucro están OBLIGADOS a ofrecer programas de asistencia financiera que pueden reducir o eliminar facturas médicas. Muchas personas no saben que deben preguntar.",
+    eligibility: "Varía por hospital. Muchos cubren pacientes con ingresos hasta el 200-400% del nivel federal de pobreza. Algunos cubren a cualquier persona con deuda médica significativa.",
+    situations: ["low-income"],
+    link: "https://www.hrsa.gov/get-health-care/affordable/hill-burton",
+    linkText: "Encontrar instalaciones obligadas",
+    phone: "1-800-638-0742",
+    caveat: "DEBE preguntar. Los hospitales raramente ofrecen esta información voluntariamente. Pida la solicitud de 'asistencia financiera' o 'charity care'."
+  },
+  {
+    name: "Medical Bill Negotiation (Negociación de Facturas Médicas)",
+    type: "discount",
+    category: "medical-bills",
+    description: "Puede negociar facturas médicas directamente con los proveedores. La mayoría de los hospitales reducirán las facturas un 20-50% si pregunta, especialmente para pacientes sin seguro o si ofrece pagar en efectivo.",
+    eligibility: "Cualquier persona con una factura médica. Funciona mejor si no tiene seguro o si la factura es grande.",
+    forAll: true,
+    link: "https://www.patientadvocate.org",
+    linkText: "Administradores de casos gratuitos en Patient Advocate Foundation",
+    phone: "1-800-532-5274",
+    caveat: "Siempre pida una factura detallada primero. Los errores son comunes. Pida la tarifa de 'pago directo' o 'sin seguro'."
+  },
+  {
+    name: "Medicaid (Si Aún No Está Inscrito)",
+    type: "free",
+    category: "medical-bills",
+    description: "Si tiene bajos ingresos y no está en Medicaid, puede calificar. Medicaid cubre visitas al médico, estancias hospitalarias, recetas y más con poco o ningún costo.",
+    eligibility: "Varía por estado. En estados con expansión, adultos menores de 65 con ingresos hasta el 138% del nivel federal de pobreza califican.",
+    situations: ["low-income"],
+    insurance: ["uninsured"],
+    link: "https://www.healthcare.gov/medicaid-chip/",
+    linkText: "Verificar elegibilidad en Healthcare.gov",
+    phone: "1-800-318-2596"
+  },
+  // --- SALUD MENTAL ---
+  {
+    name: "988 Suicide & Crisis Lifeline (Línea de Prevención del Suicidio y Crisis)",
+    type: "free",
+    category: "mental-health",
+    description: "Línea gratuita de crisis disponible las 24 horas del día, los 7 días de la semana, en español. Proporciona apoyo emocional, intervención en crisis y referencias a servicios locales. Disponible por teléfono, chat y texto.",
+    eligibility: "Cualquier persona en crisis o angustia emocional. Gratuito, confidencial, disponible en español.",
+    forAll: true,
+    link: "https://988lifeline.org/es/",
+    linkText: "988lifeline.org (en español)",
+    phone: "Llame o envíe un texto al 988"
+  },
+  {
+    name: "Crisis Text Line (Línea de Texto de Crisis)",
+    type: "free",
+    category: "mental-health",
+    description: "Servicio gratuito de consejería de crisis por mensaje de texto, disponible las 24 horas. Envíe HOLA al 741741 para conectar con un consejero capacitado.",
+    eligibility: "Cualquier persona. Gratuito. Confidencial.",
+    forAll: true,
+    link: "https://www.crisistextline.org",
+    linkText: "CrisisTextLine.org",
+    phone: "Envíe HOLA al 741741"
+  },
+  {
+    name: "SAMHSA National Helpline (Línea Nacional de SAMHSA)",
+    type: "free",
+    category: "mental-health",
+    description: "Línea de información y referencias gratuita, confidencial, disponible las 24/7 en español. Ayuda con trastornos de salud mental y/o uso de sustancias. Proporciona referencias a centros de tratamiento locales, grupos de apoyo y organizaciones comunitarias.",
+    eligibility: "Cualquier persona que busque información o tratamiento para salud mental o uso de sustancias.",
+    forAll: true,
+    link: "https://www.samhsa.gov/find-help/national-helpline",
+    linkText: "SAMHSA.gov",
+    phone: "1-800-662-4357 (disponible en español)"
+  },
+  {
+    name: "NAMI (Alianza Nacional sobre Enfermedades Mentales)",
+    type: "free",
+    category: "mental-health",
+    description: "La organización de salud mental comunitaria más grande de EE.UU. Ofrece educación, grupos de apoyo y una línea de ayuda gratuita. Tiene recursos disponibles en español.",
+    eligibility: "Cualquier persona afectada por enfermedades mentales, incluyendo familiares y cuidadores.",
+    forAll: true,
+    link: "https://www.nami.org/Your-Journey/Identity-and-Cultural-Dimensions/Hispanic-Latinx",
+    linkText: "Recursos en español de NAMI",
+    phone: "1-800-950-6264"
+  },
+  {
+    name: "Open Path Collective (Terapia Asequible)",
+    type: "discount",
+    category: "mental-health",
+    description: "Red de terapeutas que ofrecen sesiones a precios reducidos para personas sin seguro o con seguro insuficiente. Las sesiones individuales cuestan entre $30-$80.",
+    eligibility: "Cualquier persona con dificultades financieras. Se requiere una cuota única de membresía de $65.",
+    situations: ["low-income"],
+    link: "https://openpathcollective.org",
+    linkText: "Encontrar un terapeuta en Open Path",
+    caveat: "Tarifa de membresía única de $65. Las sesiones se pagan directamente al terapeuta."
+  },
+  {
+    name: "Community Mental Health Centers (Centros Comunitarios de Salud Mental)",
+    type: "discount",
+    category: "mental-health",
+    description: "Centros financiados por el gobierno que ofrecen servicios de salud mental con tarifas de escala móvil basadas en sus ingresos. Muchos ofrecen servicios en español.",
+    eligibility: "Cualquier persona. Las tarifas se ajustan según los ingresos. Muchos aceptan Medicaid y pacientes sin seguro.",
+    forAll: true,
+    link: "https://findtreatment.gov",
+    linkText: "Encontrar un centro cerca de usted en FindTreatment.gov",
+    phone: "Llame al 211 para centros locales"
+  },
+  {
+    name: "Employee Assistance Programs (EAP — Programas de Asistencia al Empleado)",
+    type: "free",
+    category: "mental-health",
+    description: "Si trabaja, su empleador puede ofrecer sesiones de consejería gratuitas (generalmente 3-8 sesiones) a través de un programa EAP. Confidencial — su empleador no se entera de que lo usa.",
+    eligibility: "Empleados de empresas que ofrecen EAP. Pregunte a Recursos Humanos o revise los beneficios de su empleador.",
+    insurance: ["commercial"],
+    link: "https://www.opm.gov/policy-data-oversight/worklife/employee-assistance-programs/",
+    linkText: "Más información sobre los programas EAP",
+    caveat: "Pregunte en Recursos Humanos o revise los materiales de beneficios de su empleador. Muchas personas no saben que tienen este beneficio."
+  },
+  // --- SEGURIDAD CONTRA EL ABUSO ---
+  {
+    name: "National Domestic Violence Hotline (Línea Nacional de Violencia Doméstica)",
+    type: "free",
+    category: "safety",
+    description: "Línea de ayuda gratuita, confidencial, disponible las 24/7 con asistencia en español. Proporciona planificación de seguridad, apoyo emocional y conexiones con refugios y servicios locales.",
+    eligibility: "Cualquier persona que experimente violencia doméstica, o que conozca a alguien que la experimente.",
+    forAll: true,
+    link: "https://www.thehotline.org",
+    linkText: "TheHotline.org",
+    phone: "1-800-799-7233 (disponible en español)"
+  },
+  {
+    name: "RAINN (Línea Nacional de Agresión Sexual)",
+    type: "free",
+    category: "safety",
+    description: "La organización anti-violencia sexual más grande de EE.UU. Opera la línea directa nacional con servicio en español. Conecta con proveedores de servicios locales capacitados.",
+    eligibility: "Cualquier persona afectada por violencia sexual. Gratuito, confidencial.",
+    forAll: true,
+    link: "https://www.rainn.org",
+    linkText: "RAINN.org",
+    phone: "1-800-656-4673 (disponible en español)"
+  },
+  {
+    name: "DomesticShelters.org (Directorio de Refugios)",
+    type: "free",
+    category: "safety",
+    description: "Directorio completo de refugios de violencia doméstica y programas de servicio en todo EE.UU. y Canadá. Busque por código postal para encontrar refugios y recursos cerca de usted.",
+    eligibility: "Cualquier persona que busque refugio o servicios de violencia doméstica.",
+    forAll: true,
+    link: "https://www.domesticshelters.org",
+    linkText: "Buscar refugios en DomesticShelters.org"
+  },
+  {
+    name: "Legal Aid for Survivors (Asistencia Legal para Sobrevivientes)",
+    type: "free",
+    category: "safety",
+    description: "Muchas organizaciones de asistencia legal ofrecen representación gratuita a sobrevivientes de violencia doméstica para órdenes de protección, custodia, divorcio e inmigración.",
+    eligibility: "Sobrevivientes de violencia doméstica o agresión sexual. Generalmente basado en ingresos.",
+    situations: ["low-income"],
+    link: "https://www.lawhelp.org",
+    linkText: "Encontrar asistencia legal en LawHelp.org",
+    phone: "Llame al 211 para referencias legales locales"
+  },
+  {
+    name: "StrongHearts Native Helpline",
+    type: "free",
+    category: "safety",
+    description: "Línea de ayuda dedicada a nativos americanos y nativos de Alaska afectados por violencia doméstica y de pareja. Culturalmente apropiada y confidencial.",
+    eligibility: "Nativos americanos y nativos de Alaska afectados por violencia doméstica o de pareja.",
+    forAll: true,
+    link: "https://strongheartshelpline.org",
+    linkText: "StrongHeartsHelpline.org",
+    phone: "1-844-762-8483"
+  },
+  {
+    name: "National Child Abuse Hotline (Línea Nacional de Abuso Infantil)",
+    type: "free",
+    category: "safety",
+    description: "Línea de crisis disponible las 24/7 para reportar abuso infantil o buscar ayuda. Los consejeros profesionales de crisis proporcionan intervención, información y referencias en español.",
+    eligibility: "Cualquier persona que necesite reportar abuso infantil o buscar ayuda.",
+    forAll: true,
+    link: "https://www.childhelp.org/hotline/",
+    linkText: "ChildHelp.org",
+    phone: "1-800-422-4453 (disponible en español)"
+  },
+  // --- DISCAPACIDAD ---
+  {
+    name: "SSI (Seguridad de Ingreso Suplementario)",
+    type: "free",
+    category: "disability",
+    description: "Programa federal que proporciona pagos mensuales en efectivo a personas con discapacidades que tienen ingresos y recursos limitados. También disponible para personas de 65 años o más con recursos limitados.",
+    eligibility: "Persona con discapacidad (o 65+) con recursos limitados. Ingresos y activos por debajo de los límites federales. No se requiere historial de trabajo.",
+    situations: ["disabled", "low-income", "senior"],
+    link: "https://www.ssa.gov/ssi",
+    linkText: "Información sobre SSI en SSA.gov",
+    phone: "1-800-772-1213"
+  },
+  {
+    name: "SSDI (Seguro de Discapacidad del Seguro Social)",
+    type: "free",
+    category: "disability",
+    description: "Beneficios mensuales para personas que trabajaron y pagaron impuestos del Seguro Social pero ya no pueden trabajar debido a una condición médica que se espera dure al menos un año o resulte en muerte.",
+    eligibility: "Debe haber trabajado lo suficiente para tener créditos de trabajo del Seguro Social. Debe tener una condición médica que cumpla la definición de discapacidad del Seguro Social.",
+    situations: ["disabled"],
+    link: "https://www.ssa.gov/disability",
+    linkText: "Solicitar SSDI en SSA.gov",
+    phone: "1-800-772-1213",
+    caveat: "El proceso puede tomar 3-6 meses. Muchas solicitudes iniciales son denegadas — las apelaciones frecuentemente tienen éxito. Considere un abogado de discapacidad (sin pago a menos que gane)."
+  },
+  {
+    name: "Vocational Rehabilitation (Rehabilitación Vocacional)",
+    type: "free",
+    category: "disability",
+    description: "Programas estatales que ayudan a personas con discapacidades a prepararse, encontrar y mantener empleo. Los servicios pueden incluir capacitación laboral, educación, colocación laboral y tecnología de asistencia.",
+    eligibility: "Persona con una discapacidad física o mental que represente un impedimento para el empleo. Debe poder beneficiarse de los servicios de rehabilitación vocacional.",
+    situations: ["disabled"],
+    link: "https://rsa.ed.gov/about/states",
+    linkText: "Encontrar su agencia estatal de rehabilitación vocacional",
+    phone: "Llame al 211 para su oficina local"
+  },
+  {
+    name: "ABLE Accounts (Cuentas ABLE)",
+    type: "free",
+    category: "disability",
+    description: "Cuentas de ahorro con ventajas fiscales para personas con discapacidades. Permite ahorrar hasta $100,000 sin afectar la elegibilidad para SSI, Medicaid u otros beneficios públicos.",
+    eligibility: "Persona cuya discapacidad comenzó antes de los 26 años. Debe ser elegible para SSI/SSDI o cumplir con la definición de discapacidad del Seguro Social.",
+    situations: ["disabled"],
+    link: "https://www.ablenrc.org",
+    linkText: "Más información en ABLE National Resource Center",
+    caveat: "La edad de inicio de discapacidad se expandió a 46 años a partir de 2026. Verifique las reglas más recientes."
+  },
+  {
+    name: "Protection & Advocacy Organizations (Organizaciones de Protección y Defensa)",
+    type: "free",
+    category: "disability",
+    description: "Cada estado tiene una organización de protección y defensa (P&A) designada por el gobierno federal que proporciona servicios legales gratuitos a personas con discapacidades. Pueden ayudar con discriminación, acceso a servicios, abuso y negligencia.",
+    eligibility: "Persona con cualquier tipo de discapacidad. Servicios gratuitos.",
+    situations: ["disabled"],
+    link: "https://www.ndrn.org/about/ndrn-member-agencies/",
+    linkText: "Encontrar su organización P&A estatal",
+    phone: "Llame al 211 para su P&A local"
+  },
+  {
+    name: "Assistive Technology Programs (Programas de Tecnología de Asistencia)",
+    type: "free",
+    category: "disability",
+    description: "Cada estado tiene un programa de tecnología de asistencia que puede ayudarle a obtener dispositivos y servicios que necesita — desde sillas de ruedas hasta software de computadora, equipos de comunicación y adaptaciones del hogar.",
+    eligibility: "Persona con discapacidad que necesite tecnología de asistencia. Los servicios incluyen demostraciones, préstamos, reutilización y financiamiento.",
+    situations: ["disabled"],
+    link: "https://www.at3center.net/stateprogram",
+    linkText: "Encontrar su programa estatal de tecnología de asistencia"
+  },
+  // --- UNIVERSALES ---
+  {
+    name: "211 — Su Recurso Local Para Todo",
+    type: "free",
+    category: "all",
+    description: "Marque 211 desde cualquier teléfono para comunicarse con un especialista capacitado que puede conectarle con ayuda local — alimentos, vivienda, servicios públicos, atención médica, salud mental y más. Gratuito, confidencial, disponible las 24/7 en la mayoría de las áreas. Disponible en español.",
+    eligibility: "Cualquier persona. Sin requisitos.",
+    forAll: true,
+    link: "https://www.211.org",
+    linkText: "211.org",
+    phone: "Marque 211"
+  },
+  {
+    name: "Benefits.gov — Verifique Para Qué Califica",
+    type: "free",
+    category: "all",
+    description: "Herramienta federal que verifica su elegibilidad en más de 1,000 programas de beneficios gubernamentales según su situación. Disponible en español.",
+    eligibility: "Cualquier persona puede usar la herramienta de evaluación.",
+    forAll: true,
+    link: "https://www.benefits.gov/es/benefit-finder",
+    linkText: "Comenzar el cuestionario de elegibilidad en Benefits.gov (en español)"
+  },
+  {
+    name: "NCOA BenefitsCheckUp (Para Personas Mayores)",
+    type: "free",
+    category: "all",
+    description: "Herramienta gratuita específicamente para adultos mayores. Encuentra programas federales, estatales y privados para los que puede calificar — medicamentos, alimentos, servicios públicos, vivienda, alivio fiscal y más.",
+    eligibility: "Diseñada para adultos de 55+, pero cualquier persona puede usarla.",
+    situations: ["senior"],
+    link: "https://benefitscheckup.org",
+    linkText: "Encontrar beneficios en BenefitsCheckUp.org"
+  }
+];
+
+function showResults() {
+  const need = answers[1];
+  const insurance = answers[2];
+  const situations = answers[3] || [];
+  const zip = document.getElementById('zipInput').value;
+  const state = getStateFromZip(zip);
+
+  // Filtrar programas
+  let matched = programs.filter(p => {
+    // Coincidencia de categoría
+    if (p.category !== need && p.category !== 'all') return false;
+
+    // No elegible basado en seguro
+    if (p.notEligible && p.notEligible.includes(insurance)) return false;
+
+    // Programas específicos de seguro
+    if (p.insurance && !p.forAll && !p.insurance.includes(insurance)) return false;
+
+    return true;
+  });
+
+  // Puntuar y ordenar por relevancia
+  matched.sort((a, b) => {
+    let scoreA = 0, scoreB = 0;
+
+    // Impulsar programas que coincidan con situaciones
+    if (a.situations) {
+      scoreA += a.situations.filter(s => situations.includes(s)).length * 10;
+    }
+    if (b.situations) {
+      scoreB += b.situations.filter(s => situations.includes(s)).length * 10;
+    }
+
+    // Impulsar gratuito sobre descuento sobre copago
+    if (a.type === 'free') scoreA += 5;
+    if (a.type === 'discount') scoreA += 3;
+    if (b.type === 'free') scoreB += 5;
+    if (b.type === 'discount') scoreB += 3;
+
+    // Impulsar programas universales un poco menos
+    if (a.forAll) scoreA += 1;
+    if (b.forAll) scoreB += 1;
+
+    return scoreB - scoreA;
+  });
+
+  // Renderizar
+  const typeLabels = { 'free': 'Puede Ser Gratis', 'discount': 'Costo Reducido', 'copay': 'Ayuda con Copago' };
+  const typeClasses = { 'free': 'type-free', 'discount': 'type-discount', 'copay': 'type-copay' };
+
+  // Agrupar en específicos y generales
+  const specific = matched.filter(p => p.category === need);
+  const general = matched.filter(p => p.category === 'all');
+
+  let html = '';
+
+  if (specific.length > 0) {
+    html += `<div class="section-label">Programas para su situación</div>`;
+    html += specific.map(renderCard).join('');
+  }
+
+  if (general.length > 0) {
+    html += `<div class="section-label">Recursos generales</div>`;
+    html += general.map(renderCard).join('');
+  }
+
+  document.getElementById('results-list').innerHTML = html;
+  document.getElementById('results-summary').textContent =
+    `Se encontraron ${matched.length} programas basados en sus respuestas.` +
+    (state ? ` Mostrando resultados relevantes para ${state}.` : '');
+
+  document.getElementById('wizard').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderCard(p) {
+  const typeLabels = { 'free': 'Puede Ser Gratis', 'discount': 'Costo Reducido', 'copay': 'Ayuda con Copago' };
+  const typeClasses = { 'free': 'type-free', 'discount': 'type-discount', 'copay': 'type-copay' };
+
+  return `
+    <div class="result-card">
+      <h3>${p.name}</h3>
+      <span class="result-type ${typeClasses[p.type]}">${typeLabels[p.type]}</span>
+      <p>${p.description}</p>
+      <div class="eligibility">
+        <strong>Quién califica</strong>
+        ${p.eligibility}
+      </div>
+      <a href="${p.link}" target="_blank" rel="noopener" class="result-link">${p.linkText || 'Más información'}</a>
+      ${p.phone ? `<span class="result-phone">${p.phone}</span>` : ''}
+      ${p.caveat ? `<div class="caveat">${p.caveat}</div>` : ''}
+    </div>
+  `;
+}
+
+function startOver() {
+  answers[1] = null; answers[2] = null; answers[3] = null;
+  multiSelections.clear();
+  document.getElementById('zipInput').value = '';
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('[id^="next"]').forEach(b => b.disabled = true);
+  document.getElementById('findHelp').disabled = true;
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('wizard').style.display = 'block';
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.querySelector('[data-step="1"]').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
